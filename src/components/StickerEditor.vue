@@ -14,6 +14,7 @@ const framing = ref('fill');
 const size = ref(512);
 const progress = ref(0);      // 0..1 while rendering
 const rendering = ref(false);
+const error = ref('');
 const playhead = ref(null);
 
 // Loop the video preview inside the selected range.
@@ -33,6 +34,7 @@ watch(start, (t) => { if (video.value) video.value.currentTime = t; });
 
 async function make() {
   rendering.value = true;
+  error.value = '';
   progress.value = 0;
   video.value?.pause();
   try {
@@ -42,6 +44,8 @@ async function make() {
       onProgress: (i, n) => (progress.value = i / n),
     });
     emit('result', { blob, size: size.value });
+  } catch (err) {
+    error.value = `Couldn't make the sticker: ${err.message}`;
   } finally {
     rendering.value = false;
   }
@@ -49,9 +53,14 @@ async function make() {
 </script>
 
 <template>
-  <div class="stage" :class="framing">
-    <video v-if="source.kind === 'video'" ref="video" :src="source.url" muted playsinline />
-    <img v-else :src="source.url" alt="Your GIF">
+  <div class="stage-wrap">
+    <div class="stage" :class="framing">
+      <video
+        v-if="source.kind === 'video'" ref="video" :src="source.url" muted playsinline
+        aria-label="Preview of the part you're keeping"
+      />
+      <img v-else :src="source.url" alt="Preview of your GIF">
+    </div>
   </div>
 
   <TrimBar
@@ -60,40 +69,43 @@ async function make() {
   />
 
   <div class="options">
-    <div>
-      <span class="label">Framing</span>
-      <SegmentedControl v-model="framing" :options="[{ value: 'fill', label: 'Fill' }, { value: 'fit', label: 'Fit' }]" />
-      <p class="muted">{{ framing === 'fill' ? 'Crops to a square.' : 'Keeps the whole clip, with see-through edges.' }}</p>
+    <div class="opt">
+      <span class="label" aria-hidden="true">Framing</span>
+      <SegmentedControl v-model="framing" label="Framing" :options="[{ value: 'fill', label: 'Fill' }, { value: 'fit', label: 'Fit' }]" />
+      <p class="muted">{{ framing === 'fill' ? 'Crops to a square.' : 'Shows the whole clip, with see-through edges.' }}</p>
     </div>
-    <div>
-      <span class="label">Size</span>
-      <SegmentedControl v-model="size" :options="[{ value: 512, label: '512 px' }, { value: 320, label: '320 px' }]" />
-      <p class="muted">{{ size === 512 ? 'Sharpest. Can go over WhatsApp’s size limit.' : 'Smaller file, more likely to work as a sticker.' }}</p>
+    <div class="opt">
+      <span class="label" aria-hidden="true">Size</span>
+      <SegmentedControl v-model="size" label="Size" :options="[{ value: 512, label: '512 px' }, { value: 320, label: '320 px' }]" />
+      <p class="muted">{{ size === 512 ? 'Sharpest. Bigger file.' : 'Smaller file, more likely to work as a sticker.' }}</p>
     </div>
   </div>
 
-  <button class="btn make" :disabled="rendering" @click="make">
-    <span v-if="rendering">Making… {{ Math.round(progress * 100) }}%</span>
+  <button class="btn make" :disabled="rendering" :aria-busy="rendering" @click="make">
+    <span v-if="rendering">Making your sticker… {{ Math.round(progress * 100) }}%</span>
     <span v-else>Make sticker</span>
     <i v-if="rendering" class="bar" :style="{ transform: `scaleX(${progress})` }" aria-hidden="true" />
   </button>
+  <p v-if="error" class="err" role="alert">{{ error }}</p>
 </template>
 
 <style scoped>
+.stage-wrap { display: grid; place-items: center; padding: 8px 0 24px; }
 .stage {
-  width: min(100%, 340px); aspect-ratio: 1; margin: 0 auto 20px; border-radius: 22px; overflow: hidden;
-  background: repeating-conic-gradient(var(--line) 0 25%, transparent 0 50%) 0 0 / 20px 20px, var(--white);
-  box-shadow: 0 0 0 6px var(--white), 0 10px 24px #1f1a3826;
+  width: min(100%, 320px); aspect-ratio: 1; border-radius: 22px; overflow: hidden; rotate: -1.5deg;
+  /* checkerboard = transparent areas in Fit mode */
+  background: repeating-conic-gradient(#e7e0cf 0 25%, var(--paper) 0 50%) 0 0 / 20px 20px;
+  box-shadow: var(--shadow-sticker);
 }
 .stage video, .stage img { width: 100%; height: 100%; display: block; object-fit: cover; }
 .stage.fit video, .stage.fit img { object-fit: contain; }
 
-.options { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin: 22px 0; }
-@media (max-width: 440px) { .options { grid-template-columns: 1fr; } }
-.label { display: block; margin-bottom: 6px; font-weight: 600; }
-.options p { margin: 6px 0 0; }
+.options { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 18px 24px; margin: 26px 0 24px; }
+.label { display: block; margin-bottom: 8px; font-weight: 700; }
+.opt p { margin: 8px 0 0; }
 
-.make { position: relative; width: 100%; min-height: 56px; font-size: 1.1rem; overflow: hidden; }
-.make:disabled { opacity: 1; }
-.bar { position: absolute; inset: auto 0 0 0; height: 4px; background: var(--sun); transform-origin: left; }
+.make { position: relative; width: 100%; min-height: 58px; font-size: 1.1rem; overflow: hidden; }
+.make:disabled { background: var(--paper-2); color: var(--ink); border-color: var(--ink); }
+.bar { position: absolute; inset: auto 0 0 0; height: 6px; background: var(--pink); transform-origin: left; transition: transform 120ms linear; }
+.err { margin: 12px 0 0; }
 </style>

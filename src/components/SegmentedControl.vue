@@ -1,22 +1,36 @@
 <script setup>
-defineProps({ options: { type: Array, required: true } }); // [{ value, label }]
+// Native radio buttons styled as a pill switch, so arrow keys and screen readers work for free.
+import { useId } from 'vue';
+
+defineProps({
+  options: { type: Array, required: true }, // [{ value, label }]
+  label: { type: String, required: true },
+});
 const model = defineModel();
+const name = useId();
 </script>
 
 <template>
-  <div class="seg" role="radiogroup">
-    <button
-      v-for="o in options" :key="o.value" type="button" role="radio"
-      :aria-checked="model === o.value" :class="{ on: model === o.value }" @click="model = o.value"
-    >{{ o.label }}</button>
-  </div>
+  <fieldset class="seg">
+    <legend class="sr-only">{{ label }}</legend>
+    <label v-for="o in options" :key="o.value" :class="{ on: model === o.value }">
+      <input v-model="model" type="radio" :name="name" :value="o.value" class="sr-only">
+      <span>{{ o.label }}</span>
+    </label>
+  </fieldset>
 </template>
 
 <style scoped>
-.seg { display: inline-flex; padding: 4px; border-radius: 999px; background: var(--white); box-shadow: inset 0 0 0 1.5px var(--line); }
-.seg button {
-  min-height: 38px; padding: 0 18px; border: 0; border-radius: 999px; background: none;
-  font-weight: 550; cursor: pointer; transition: background-color .15s, color .15s;
+.seg {
+  display: inline-flex; gap: 2px; margin: 0; padding: 4px; min-width: 0;
+  border: 2px solid var(--edge); border-radius: 999px; background: var(--paper);
 }
-.seg button.on { background: var(--ink); color: var(--paper); }
+label {
+  display: grid; place-items: center; min-height: 40px; padding: 0 16px; border-radius: 999px;
+  font-weight: 650; color: var(--muted); cursor: pointer; white-space: nowrap; user-select: none;
+  transition: background-color 150ms, color 150ms;
+}
+label.on { background: var(--ink); color: var(--sun); }
+label:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) { label:not(.on):hover { color: var(--ink); } }
 </style>
