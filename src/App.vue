@@ -1,9 +1,48 @@
 <script setup>
-import { ref, shallowRef, nextTick } from 'vue';
+import { ref, shallowRef, nextTick, computed, watch, onMounted, onUnmounted } from 'vue';
 import Step from './components/Step.vue';
 import SourcePicker from './components/SourcePicker.vue';
 import StickerEditor from './components/StickerEditor.vue';
 import StickerResult from './components/StickerResult.vue';
+import SideMenu from './components/SideMenu.vue';
+import XDownloader from './components/XDownloader.vue';
+import { loadSource } from './lib/source.js';
+
+// Two tools on one page, each with its own path. The build also writes x-video-downloader/index.html
+// with that page's own title and share card (see vite.config.js), so the path works without rewrites.
+const TOOLS = [
+  { id: 'maker', href: '/', label: 'Sticker maker', blurb: 'Clip or GIF → animated WhatsApp sticker', icon: 'p.', tone: 'pink', title: 'peel. – animated WhatsApp sticker maker' },
+  { id: 'x', href: '/x-video-downloader', label: 'X video downloader', blurb: 'Save videos and GIFs from any post', icon: '↓', tone: 'sky', title: 'X video downloader – save videos from X in HD | peel.' },
+];
+const toolFromPath = () => (location.pathname.replace(/\/+$/, '') === '/x-video-downloader' ? 'x' : 'maker');
+const tool = ref(toolFromPath());
+const h1 = ref(null);
+
+async function showTool(id, { focus = true } = {}) {
+  tool.value = id;
+  if (!focus) return;
+  await nextTick();
+  h1.value?.focus({ preventScroll: true });
+  window.scrollTo({ top: 0 });
+}
+// Switch tools without a page load. Plain links still work if this script hasn't run.
+function navigate(id, opts) {
+  const href = TOOLS.find((t) => t.id === id).href;
+  if (location.pathname !== href) history.pushState(null, '', href);
+  if (tool.value !== id) showTool(id, opts);
+}
+const onPop = () => showTool(toolFromPath());
+onMounted(() => addEventListener('popstate', onPop));
+onUnmounted(() => removeEventListener('popstate', onPop));
+watch(tool, (t) => { document.title = TOOLS.find((x) => x.id === t).title; }, { immediate: true });
+
+// "Make a sticker from this" in the downloader: load the clip, then switch tools.
+async function stickerFromVideo(blob) {
+  const s = await loadSource(blob);
+  navigate('maker', { focus: false }); // onSource moves focus to the trim step instead
+  pickerKey.value++;
+  onSource(s);
+}
 
 const source = shallowRef(null);  // see lib/source.js for the shape
 const result = shallowRef(null);  // { blob, size }
@@ -36,25 +75,45 @@ function restart() {
   reveal(pickStep);
 }
 
-const faqs = [
+const xFaqs = [
+  ['Which links work?', 'Links to a post on x.com or twitter.com. If the post has several videos, or quotes a post with a video, you get all of them.'],
+  ['Why can’t it find the video?', 'Posts from private accounts, deleted posts and some age-restricted posts can’t be read. A YouTube link inside a post isn’t an X video, so it won’t show up.'],
+  ['Where does the file go?', 'To your Downloads. On iPhone, open the Files app and look in Downloads. On Android, check Downloads or your gallery.'],
+  ['Can I use any video I download?', 'Only use videos you have the right to use, and credit the person who posted them.'],
+];
+const makerFaqs = [
   ['Will it show up as a sticker in WhatsApp?', 'If the file is under about 500 KB, yes. Bigger files arrive as a plain GIF. The 320 px size and shorter clips keep files small, and the app tells you when you’re over.'],
   ['Which links can I paste?', 'Posts from X (Twitter), Giphy and Tenor, and direct links to a video or GIF file. Instagram, TikTok and YouTube block this, so save the video to your phone and upload it.'],
   ['Does it work on iPhone and Android?', 'Yes, in the browser you already have. Copy and paste into WhatsApp depends on the phone. If paste does nothing, download the GIF and share it from your gallery.'],
   ['Do you keep my clips?', 'No. Stickers are made on your device. Links pass through a relay only so your browser can download the file. Nothing is saved.'],
 ];
+const faqs = computed(() => (tool.value === 'x' ? xFaqs : makerFaqs));
 </script>
 
 <template>
-  <a class="skip" href="#sheet">Skip to the sticker maker</a>
+  <a class="skip" href="#sheet">Skip to the tool</a>
 
   <div class="page">
     <header class="intro on-mat">
-      <a class="logo" href="/">
-        <span class="logo-mark" aria-hidden="true">p.</span>
-        <span class="logo-word">peel.</span>
-      </a>
+      <div class="top-row">
+        <a class="logo" href="/" @click.prevent="navigate('maker')">
+          <span class="logo-mark" aria-hidden="true">p.</span>
+          <span class="logo-word">peel.</span>
+        </a>
+        <SideMenu :current="tool" :tools="TOOLS" @navigate="navigate" />
+      </div>
 
-      <h1>Peel off the best four seconds.</h1>
+      <template v-if="tool === 'x'">
+        <h1 ref="h1" tabindex="-1">Save videos from X.</h1>
+        <p class="lede">Paste a post link. Get every video in it, in the quality you want<span class="wide-only">, or turn one into a sticker</span>.</p>
+        <ul class="facts">
+          <li><span class="chip pink" aria-hidden="true">✦</span>Free</li>
+          <li><span class="chip sun" aria-hidden="true">✦</span>Up to 4K</li>
+          <li><span class="chip sky" aria-hidden="true">✦</span>All videos in a post</li>
+        </ul>
+      </template>
+      <template v-else>
+      <h1 ref="h1" tabindex="-1">Peel off the best four seconds.</h1>
       <p class="lede">
         <span class="wide-only">Drop in a clip or paste a link. Trim it, frame it, and send it as an animated WhatsApp sticker.</span>
         <span class="phone-only">Turn a clip or link into an animated WhatsApp sticker.</span>
@@ -65,10 +124,17 @@ const faqs = [
         <li><span class="chip sun" aria-hidden="true">✦</span>No account</li>
         <li><span class="chip sky" aria-hidden="true">✦</span><span><span class="wide-only">Made on</span><span class="phone-only">On</span> your device</span></li>
       </ul>
+      </template>
 
     </header>
 
-    <main id="sheet" class="sheet" tabindex="-1" aria-label="Sticker maker">
+    <main id="sheet" class="sheet" tabindex="-1" :aria-label="tool === 'x' ? 'X video downloader' : 'Sticker maker'">
+      <div v-show="tool === 'x'" class="x-tool">
+        <h2 class="tool-title"><span class="n" aria-hidden="true">↓</span>Find the videos</h2>
+        <XDownloader :to-sticker="stickerFromVideo" />
+      </div>
+      <!-- v-show, not v-if: switching tools keeps a sticker in progress. -->
+      <div v-show="tool === 'maker'">
       <!-- The one decorative flourish: a die-cut sticker stuck on the sheet's corner, its edge lifting. -->
       <div class="hero-sticker" aria-hidden="true"><span>4s</span><small>max</small></div>
       <Step ref="pickStep" :n="1" title="Pick a clip" :done="!!source">
@@ -80,6 +146,7 @@ const faqs = [
       <Step v-if="result" ref="resultStep" :n="3" title="Send it">
         <StickerResult :blob="result.blob" :size="result.size" @restart="restart" />
       </Step>
+      </div>
     </main>
 
     <section class="faq on-mat" aria-labelledby="faq-title">
@@ -93,8 +160,8 @@ const faqs = [
     </section>
 
     <footer class="foot on-mat">
-      <span>peel. makes stickers in your browser.</span>
-      <a href="#sheet">Back to the maker</a>
+      <span>peel. makes stickers and saves X videos in your browser.</span>
+      <a href="#sheet">Back to the tool</a>
     </footer>
   </div>
 </template>
@@ -123,6 +190,16 @@ const faqs = [
 }
 
 .intro { grid-area: intro; position: relative; }
+.top-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+h1:focus { outline: none; }
+
+.x-tool { padding-top: 18px; }
+.tool-title { display: flex; align-items: center; gap: 12px; margin: 0 0 18px; font-size: clamp(1.3rem, 3.6vw, 1.55rem); font-weight: 800; letter-spacing: -.02em; }
+.tool-title .n {
+  flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; rotate: -6deg;
+  background: var(--sky); color: var(--ink); font-weight: 800; border: 2px solid var(--ink);
+}
+@media (max-width: 560px) { .x-tool { padding-top: 12px; } .tool-title { margin-bottom: 10px; } }
 .logo { display: inline-flex; align-items: center; gap: 10px; color: var(--cream); text-decoration: none; border-radius: 12px; }
 .logo-mark {
   display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; rotate: -8deg;

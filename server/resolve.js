@@ -44,14 +44,56 @@ const kindOf = (type = '', url = '') => {
   return null;
 };
 
-async function x(url) {
-  if (!/^(www\.|mobile\.)?(x|twitter|fxtwitter|vxtwitter|fixupx)\.com$/.test(url.hostname)) return null;
-  const id = url.pathname.match(/\/status(?:es)?\/(\d+)/)?.[1];
-  if (!id) return null;
+const X_HOST = /^(www\.|mobile\.)?(x|twitter|fxtwitter|vxtwitter|fixupx|fixvx)\.com$/;
+const tweetId = (url) => (X_HOST.test(url.hostname) ? url.pathname.match(/\/status(?:es)?\/(\d+)/)?.[1] : null);
+
+async function fetchTweet(id) {
   const res = await get(`https://api.fxtwitter.com/status/${id}`);
-  if (res.status === 404) throw new ResolveError("That post doesn't exist or is private.", 404);
-  if (!res.ok) throw new ResolveError(`X lookup failed (HTTP ${res.status}).`, 502);
-  const { tweet } = await res.json();
+  if (res.status === 404) throw new ResolveError("That post doesn't exist, or it's private or deleted.", 404);
+  if (!res.ok) throw new ResolveError(`X lookup failed (HTTP ${res.status}). Try again in a minute.`, 502);
+  const tweet = (await res.json().catch(() => null))?.tweet;
+  if (!tweet) throw new ResolveError("Couldn't find that post. It may be private or deleted.", 404);
+  return tweet;
+}
+
+// For the X video downloader: every video in a post (and in a post it quotes), each with all its MP4 qualities.
+// XPost = { id, author: { name, handle }, text, videos: [{ kind, thumb, duration, width, height, quoted, variants: [{ url, width, height, bitrate }] }] }
+export async function resolveXPost(raw) {
+  const url = assertPublicUrl(raw);
+  const id = tweetId(url);
+  if (!id) throw new ResolveError('Paste a link to a post on X, like https://x.com/name/status/123…', 400);
+  const tweet = await fetchTweet(id);
+  const videos = (list, quoted) => (list ?? [])
+    .filter((m) => m.type === 'video' || m.type === 'gif')
+    .map((m) => ({
+      kind: m.type, thumb: m.thumbnail_url, duration: m.duration || null, width: m.width, height: m.height, quoted,
+      variants: (m.variants ?? [])
+        .filter((v) => v.content_type === 'video/mp4')
+        .map((v) => {
+          const [, w, h] = v.url.match(/\/(\d+)x(\d+)\//) ?? [];
+          return { url: v.url, width: Number(w) || m.width, height: Number(h) || m.height, bitrate: v.bitrate ?? 0 };
+        })
+        .sort((a, b) => b.height - a.height || b.bitrate - a.bitrate),
+    }))
+    .filter((v) => v.variants.length);
+  const all = [...videos(tweet.media?.all, false), ...videos(tweet.quote?.media?.all, true)];
+  // Real file sizes from HEAD requests, in parallel. X's bitrates are ceilings and overstate sizes up to 3×.
+  await Promise.all(all.flatMap((v) => v.variants).map(async (variant) => {
+    const res = await fetch(variant.url, { method: 'HEAD', headers: { 'user-agent': UA }, signal: AbortSignal.timeout(4000) }).catch(() => null);
+    variant.bytes = Number(res?.headers.get('content-length')) || null;
+  }));
+  return {
+    id,
+    author: { name: tweet.author?.name ?? '', handle: tweet.author?.screen_name ?? '' },
+    text: tweet.text ?? '',
+    videos: all,
+  };
+}
+
+async function x(url) {
+  const id = tweetId(url);
+  if (!id) return null;
+  const tweet = await fetchTweet(id);
   // Animated GIFs on X are served as MP4. Photos can't become animated stickers, so they're skipped.
   // `index` keeps the clip's place in the post (photos included) so /photo/N and /video/N links pick
   // the right one. Clips from a quoted post come after the post's own and have no index.

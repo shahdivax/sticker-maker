@@ -21,7 +21,8 @@ export function linkedIndex(link) {
 
 // Download straight from the media host when it allows it; otherwise stream through /api/media.
 export async function downloadMedia(media) {
-  const direct = await fetch(media.url).catch(() => null);
+  // No Referer: some hosts (video.twimg.com) refuse hotlinks from other sites but allow plain requests.
+  const direct = await fetch(media.url, { referrerPolicy: 'no-referrer' }).catch(() => null);
   if (direct?.ok) return direct.blob();
   const res = await fetch(`/api/media?url=${encodeURIComponent(media.url)}`);
   if (!res.ok) throw new Error((await res.text()) || `Download failed (HTTP ${res.status}).`);

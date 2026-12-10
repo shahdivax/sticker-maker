@@ -165,28 +165,10 @@ async function paste() {
 .or::before, .or::after { content: ''; flex: 1; border-top: 1.5px solid var(--cut); }
 
 .link label { display: block; margin-bottom: 8px; font-weight: 700; }
-.field {
-  display: flex; gap: 6px; padding: 5px; border-radius: 999px; background: var(--paper);
-  border: 2px solid var(--edge); transition: border-color .15s;
-}
-.field:focus-within { border-color: var(--focus); box-shadow: 0 0 0 3px #1f3fd133; }
-.field.invalid { border-color: var(--danger); }
-.field input {
-  flex: 1; min-width: 0; padding: 0 12px; border: 0; background: none; color: var(--ink);
-}
-.field input::placeholder { color: var(--muted); opacity: 1; }
-.field input:focus { outline: none; }
-.field .btn { min-height: 42px; padding: 0 18px; box-shadow: none; flex: none; }
-.field .btn:active:not(:disabled) { transform: scale(.97); }
 .hint { margin: 8px 0 0; }
 
 .status:empty { margin: 0; }
 .status { margin: 12px 0 0; color: var(--muted); font-weight: 600; }
-.spin {
-  display: inline-block; width: .9em; height: .9em; margin-right: .5em; vertical-align: -2px;
-  border: 2.5px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin .7s linear infinite;
-}
-@keyframes spin { to { transform: rotate(1turn); } }
 .err { margin: 6px 0 0; }
 
 .choices-title { margin: 14px 0 10px; font-weight: 700; }

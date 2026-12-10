@@ -29,6 +29,12 @@ Pasted links go through two small Vercel functions in `api/`. `npm run dev` serv
   - YouTube, Instagram, TikTok and Reddit need a [cobalt](https://github.com/imputnet/cobalt) server. Set `COBALT_API_URL` to its address, and `COBALT_API_KEY` if it needs one.
 - `GET /api/media?url=…` streams a file when its host blocks direct browser downloads. It refuses private addresses, anything that isn't video or image, and files over 20 MB.
 
+## X video downloader (`/x-video-downloader`)
+
+- `GET /api/x?url=…` looks up a post on X through fxtwitter. It returns every video and GIF in the post, plus any in a post it quotes, each with all its MP4 qualities and their real file sizes.
+- The browser downloads the MP4 itself, straight from `video.twimg.com`, so videos never pass through the server. That host allows cross-site downloads, but only with no `Referer` header, so those fetches use `referrerPolicy: 'no-referrer'`.
+- The build writes `dist/x-video-downloader/index.html`, a copy of the app with that page's own title, description and share tags (see `PAGES` in `vite.config.js`). Vercel serves it at `/x-video-downloader` with no rewrites.
+
 ## Deploy to Vercel
 
 Vercel detects Vite, so no config is needed.
