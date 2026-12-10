@@ -4,84 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sticker Maker</title>
-<style>
-  :root { color-scheme: light dark; --accent: #25d366; }
-  * { box-sizing: border-box; }
-  body { font: 16px/1.4 system-ui, sans-serif; margin: 0 auto; padding: 16px; max-width: 560px; }
-  h1 { font-size: 1.4rem; margin: 0 0 12px; }
-  section { border: 1px solid #8884; border-radius: 12px; padding: 14px; margin-bottom: 14px; }
-  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
-  input[type=url] { flex: 1; min-width: 0; padding: 8px; border-radius: 8px; border: 1px solid #8886; }
-  input[type=range] { width: 100%; }
-  button { padding: 9px 14px; border-radius: 8px; border: 0; background: var(--accent); color: #000; font-weight: 600; cursor: pointer; }
-  button.secondary { background: #8883; color: inherit; }
-  button:disabled { opacity: .5; cursor: default; }
-  .preview { width: 100%; max-height: 50vh; border-radius: 8px; background: #000; display: block; margin-bottom: 10px; object-fit: contain; }
-  label { display: block; margin: 8px 0 2px; font-size: .9rem; }
-  .seg { display: inline-flex; border: 1px solid #8886; border-radius: 8px; overflow: hidden; }
-  .seg input { display: none; }
-  .seg span { padding: 6px 12px; display: inline-block; cursor: pointer; }
-  .seg input:checked + span { background: var(--accent); color: #000; }
-  #result img { width: 256px; height: 256px; display: block; margin: 0 auto 10px;
-    background: repeating-conic-gradient(#8884 0 25%, transparent 0 50%) 0 0 / 16px 16px; border-radius: 8px; }
-  .muted { opacity: .7; font-size: .85rem; }
-  .warn { color: #e0a000; }
-  .err { color: #e05050; }
-  [hidden] { display: none !important; }
-</style>
 </head>
 <body>
-<h1>Sticker Maker</h1>
-
-<section>
-  <div class="row">
-    <input type="file" id="file" accept="video/*,image/gif">
-  </div>
-  <div class="row" style="margin-top:8px">
-    <input type="url" id="url" placeholder="…or paste a direct link to a video/GIF">
-    <button class="secondary" id="fetch">Load</button>
-  </div>
-  <p class="muted">MP4, MOV, WebM or GIF. Everything runs in your browser.</p>
-  <p id="loadMsg" class="err" hidden></p>
-</section>
-
-<section id="editor" hidden>
-  <video id="video" class="preview" muted playsinline hidden></video>
-  <img id="gifPreview" class="preview" alt="" hidden>
-
-  <label>Start: <b id="startOut">0.0</b>s</label>
-  <input type="range" id="start" min="0" step="0.05" value="0">
-  <label>Length: <b id="lenOut">3.0</b>s (max 4)</label>
-  <input type="range" id="len" min="0.3" max="4" step="0.05" value="3">
-
-  <label>Framing</label>
-  <div class="seg">
-    <label style="margin:0"><input type="radio" name="framing" value="fill" checked><span>Fill (crop)</span></label>
-    <label style="margin:0"><input type="radio" name="framing" value="fit"><span>Fit (transparent)</span></label>
-  </div>
-
-  <label>Resolution</label>
-  <div class="seg">
-    <label style="margin:0"><input type="radio" name="size" value="512" checked><span>Standard 512px</span></label>
-    <label style="margin:0"><input type="radio" name="size" value="320"><span>Compact 320px</span></label>
-  </div>
-
-  <div class="row" style="margin-top:14px">
-    <button id="make">Make a sticker</button>
-    <span id="progress" class="muted"></span>
-  </div>
-</section>
-
-<section id="result" hidden>
-  <img id="out" alt="Your sticker">
-  <p id="sizeMsg" class="muted" style="text-align:center"></p>
-  <div class="row" style="justify-content:center">
-    <button id="share" hidden>Share to WhatsApp…</button>
-    <a id="download" download="sticker.gif"><button class="secondary">Download GIF</button></a>
-  </div>
-  <p class="muted">On your phone: long-press the sticker → Copy, then paste into a WhatsApp chat and send as a custom sticker. Or use Share / Download.</p>
-</section>
-
-<script type="module" src="app.js"></script>
+<div id="app"></div>
+<script type="module" src="/src/main.js"></script>
 </body>
 </html>
