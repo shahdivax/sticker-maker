@@ -49,18 +49,21 @@ const faqs = [
 
   <div class="page">
     <header class="intro on-mat">
-      <a class="logo" href="/" aria-label="peel., home">
+      <a class="logo" href="/">
         <span class="logo-mark" aria-hidden="true">p.</span>
         <span class="logo-word">peel.</span>
       </a>
 
       <h1>Peel off the best four seconds.</h1>
-      <p class="lede">Drop in a clip or paste a link. Trim it, frame it, and send it as an animated WhatsApp sticker.</p>
+      <p class="lede">
+        <span class="wide-only">Drop in a clip or paste a link. Trim it, frame it, and send it as an animated WhatsApp sticker.</span>
+        <span class="phone-only">Turn a clip or link into an animated WhatsApp sticker.</span>
+      </p>
 
       <ul class="facts">
-        <li><span class="chip pink" aria-hidden="true">✦</span>Free, no watermark</li>
+        <li><span class="chip pink" aria-hidden="true">✦</span><span>Free<span class="wide-only">, no watermark</span></span></li>
         <li><span class="chip sun" aria-hidden="true">✦</span>No account</li>
-        <li><span class="chip sky" aria-hidden="true">✦</span>Made on your device</li>
+        <li><span class="chip sky" aria-hidden="true">✦</span><span><span class="wide-only">Made on</span><span class="phone-only">On</span> your device</span></li>
       </ul>
 
     </header>
@@ -155,7 +158,7 @@ h1 {
 }
 @keyframes wobble { 50% { rotate: 6deg; } }
 @media (min-width: 960px) { .hero-sticker { right: -18px; } }
-@media (max-width: 560px) { .hero-sticker { width: 76px; height: 76px; right: -4px; top: -30px; } .hero-sticker span { font-size: 1.7rem; } .hero-sticker::after { width: 22px; height: 22px; } }
+@media (max-width: 560px) { .hero-sticker { width: 64px; height: 64px; right: -2px; top: -14px; } .hero-sticker span { font-size: 1.45rem; } .hero-sticker small { font-size: .7rem; } .hero-sticker::after { width: 18px; height: 18px; right: 4px; bottom: 4px; } }
 
 .sheet {
   grid-area: sheet; position: relative; min-width: 0;
@@ -179,6 +182,20 @@ summary::after {
 }
 details[open] summary::after { rotate: 45deg; }
 details p { margin: 0 0 16px; color: var(--mat-muted); max-width: 58ch; }
+
+/* Phones: the tool has to start on the first screen, so the intro shrinks to a compact header. */
+.phone-only { display: none; }
+@media (max-width: 560px) {
+  .phone-only { display: inline; }
+  .wide-only { display: none; }
+  .page { gap: 20px; padding-top: max(12px, env(safe-area-inset-top)); }
+  .logo-mark { width: 32px; height: 32px; border-radius: 10px; font-size: .95rem; }
+  .logo-word { font-size: 1.2rem; }
+  h1 { margin: 10px 0 8px; max-width: none; font-size: clamp(2rem, 9.4vw, 2.4rem); }
+  .lede { margin-bottom: 12px; font-size: 1rem; line-height: 1.4; }
+  .facts { gap: 6px 12px; font-size: .82rem; }
+  .chip { width: 18px; height: 18px; border-radius: 6px; font-size: .6rem; }
+}
 
 .foot {
   grid-area: foot; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px;

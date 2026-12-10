@@ -30,6 +30,7 @@ defineExpose({
 
 <style scoped>
 .step { padding: 18px 0 6px; scroll-margin-top: 16px; }
+@media (max-width: 560px) { .step:first-of-type { padding-top: 12px; } h2 { margin-bottom: 10px; } }
 .cut { position: relative; height: 14px; margin: 0 -6px 14px; }
 .cut::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; border-top: 2px dashed var(--cut); }
 .cut span { position: absolute; left: 10px; top: 50%; translate: 0 -55%; padding: 0 6px; background: var(--paper); color: var(--edge); font-size: 1rem; }

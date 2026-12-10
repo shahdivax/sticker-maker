@@ -87,7 +87,7 @@ async function paste() {
     <button class="btn" type="button" :disabled="!!busy" aria-describedby="drop-hint" @click="fileInput.click()">
       Choose a video or GIF
     </button>
-    <p id="drop-hint" class="muted">or drop it here. MP4, MOV, WebM or GIF, up to 20 MB.</p>
+    <p id="drop-hint" class="muted"><span class="drop-only">or drop it here. </span>MP4, MOV, WebM or GIF, up to 20 MB.</p>
     <input ref="fileInput" type="file" accept="video/*,image/gif" class="sr-only" tabindex="-1" aria-hidden="true" @change="onFiles($event.target.files)">
   </div>
 
@@ -149,6 +149,17 @@ async function paste() {
   .drop:hover .c3 { transform: translate(6px, -3px); }
 }
 .drop.dragging .card { transform: translateY(-8px); }
+
+/* Phones can't drag files in, so drop the decoration and the drop wording and keep both ways in on the first screen. */
+@media (pointer: coarse) { .drop-only { display: none; } }
+@media (max-width: 560px) {
+  .drop { padding: 12px 14px 12px; border-radius: 16px; }
+  .drop-art { display: none; }
+  .drop p { margin-top: 6px; font-size: .88rem; }
+  .or { margin: 10px 0 6px; }
+  .link label { margin-bottom: 6px; }
+  .hint { font-size: .88rem; }
+}
 
 .or { display: flex; align-items: center; gap: 12px; margin: 16px 0 10px; color: var(--muted); font-weight: 600; font-size: .9rem; }
 .or::before, .or::after { content: ''; flex: 1; border-top: 1.5px solid var(--cut); }
