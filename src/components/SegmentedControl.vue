@@ -4,16 +4,19 @@ const model = defineModel();
 </script>
 
 <template>
-  <div class="seg">
+  <div class="seg" role="radiogroup">
     <button
-      v-for="o in options" :key="o.value" type="button"
-      :class="{ on: model === o.value }" @click="model = o.value"
+      v-for="o in options" :key="o.value" type="button" role="radio"
+      :aria-checked="model === o.value" :class="{ on: model === o.value }" @click="model = o.value"
     >{{ o.label }}</button>
   </div>
 </template>
 
 <style scoped>
-.seg { display: inline-flex; border: 1px solid #8886; border-radius: 8px; overflow: hidden; }
-.seg button { border-radius: 0; background: none; color: inherit; font-weight: 400; padding: 6px 12px; }
-.seg button.on { background: var(--accent); color: #000; }
+.seg { display: inline-flex; padding: 4px; border-radius: 999px; background: var(--white); box-shadow: inset 0 0 0 1.5px var(--line); }
+.seg button {
+  min-height: 38px; padding: 0 18px; border: 0; border-radius: 999px; background: none;
+  font-weight: 550; cursor: pointer; transition: background-color .15s, color .15s;
+}
+.seg button.on { background: var(--ink); color: var(--paper); }
 </style>

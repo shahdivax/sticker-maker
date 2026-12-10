@@ -16,27 +16,39 @@ const file = computed(() => new File([props.blob], 'sticker.gif', { type: 'image
 const canShare = computed(() => !!navigator.canShare?.({ files: [file.value] }));
 const share = () => navigator.share({ files: [file.value] }).catch(() => {});
 
-watch(() => props.blob, () => nextTick(() => root.value?.scrollIntoView({ behavior: 'smooth' })), { immediate: true });
+watch(() => props.blob, () => nextTick(() => root.value?.scrollIntoView({ behavior: 'smooth', block: 'center' })), { immediate: true });
 </script>
 
 <template>
-  <section ref="root">
-    <img class="sticker" :src="url" alt="Your sticker">
-    <p v-if="tooBig" class="warn center">
-      {{ kb }} KB: likely too big for WhatsApp to treat as a sticker.
-      Try {{ size === 512 ? 'Compact or ' : '' }}a shorter clip.
+  <div ref="root" class="result">
+    <img :key="url" class="sticker" :src="url" alt="Your sticker">
+
+    <p v-if="tooBig" class="warn">
+      {{ kb }} KB is over WhatsApp’s 500 KB limit, so it may arrive as a plain GIF.
+      Try {{ size === 512 ? 'the 320 px size or ' : '' }}a shorter clip.
     </p>
-    <p v-else class="muted center">{{ kb }} KB · {{ size }}×{{ size }}</p>
-    <div class="row center">
-      <button v-if="canShare" @click="share">Share to WhatsApp…</button>
-      <a :href="url" download="sticker.gif"><button class="secondary">Download GIF</button></a>
+    <p v-else class="muted">{{ kb }} KB, {{ size }}×{{ size }} px. Small enough for WhatsApp.</p>
+
+    <div class="actions">
+      <button v-if="canShare" class="btn" @click="share">Share to WhatsApp</button>
+      <a class="btn" :class="{ quiet: canShare }" :href="url" download="sticker.gif">Download GIF</a>
     </div>
-    <p class="muted">On your phone: long-press the sticker → Copy, then paste into a WhatsApp chat and send it as a custom sticker. Or use Share / Download.</p>
-  </section>
+    <p class="muted how">On a phone you can also long-press the sticker, tap Copy, and paste it into a chat.</p>
+  </div>
 </template>
 
 <style scoped>
-.sticker { width: 256px; height: 256px; display: block; margin: 0 auto 10px; border-radius: 8px;
-  background: repeating-conic-gradient(#8884 0 25%, transparent 0 50%) 0 0 / 16px 16px; }
-.center { text-align: center; justify-content: center; }
+.result { text-align: center; }
+.sticker {
+  width: 240px; height: 240px; display: block; margin: 8px auto 22px; object-fit: contain;
+  filter: var(--sticker-edge);
+  animation: peel .5s cubic-bezier(.2, 1.4, .4, 1) both;
+}
+@keyframes peel {
+  from { opacity: 0; transform: translateY(14px) rotate(-8deg) scale(.85); }
+  to { opacity: 1; transform: rotate(-3deg); }
+}
+.result p { margin: 0 auto 16px; max-width: 40ch; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+.result .how { margin-top: 16px; }
 </style>

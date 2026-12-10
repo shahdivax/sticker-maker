@@ -1,4 +1,29 @@
 import { defineConfig } from 'vite';
 import vue from '@vitejs/plugin-vue';
+import { Readable } from 'node:stream';
 
-export default defineConfig({ plugins: [vue()] });
+// Serves api/*.js during `npm run dev` with the same Web Request → Response
+// handlers Vercel runs in production, so link loading works locally too.
+const vercelApi = () => ({
+  name: 'vercel-api',
+  configureServer(server) {
+    server.middlewares.use(async (req, res, next) => {
+      const name = req.url.match(/^\/api\/([\w-]+)(?:\?|$)/)?.[1];
+      if (!name) return next();
+      try {
+        const mod = await server.ssrLoadModule(`/api/${name}.js`);
+        const handler = mod[req.method];
+        if (!handler) { res.statusCode = 405; return res.end(); }
+        const response = await handler(new Request(new URL(req.url, 'http://localhost'), { method: req.method }));
+        res.statusCode = response.status;
+        response.headers.forEach((v, k) => res.setHeader(k, v));
+        if (response.body) Readable.fromWeb(response.body).on('error', () => res.destroy()).pipe(res);
+        else res.end();
+      } catch (err) {
+        next(err);
+      }
+    });
+  },
+});
+
+export default defineConfig({ plugins: [vue(), vercelApi()] });

@@ -8,6 +8,7 @@ export const MAX_BYTES = 20e6;
 
 export async function loadSource(blob) {
   if (blob.size > MAX_BYTES) throw new Error('File is over 20 MB.');
+  if (/^(text|application\/json)/.test(blob.type)) throw new Error("That's a web page, not a video or GIF.");
   return (await isGif(blob)) ? loadGif(blob) : loadVideo(blob);
 }
 
