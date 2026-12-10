@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed } from 'vue';
+import { ref, computed, nextTick } from 'vue';
 import {
   lookupPost, estimateBytes, formatBytes, formatTime, qualityName, fetchWithProgress, saveBlob, stickerVariant,
 } from '../lib/xvideo.js';
@@ -38,6 +38,18 @@ async function lookup() {
   } finally {
     looking.value = false;
   }
+}
+
+const input = ref(null);
+async function again() {
+  job.value?.controller.abort();
+  post.value = null;
+  link.value = '';
+  error.value = '';
+  status.value = '';
+  await nextTick();
+  input.value?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  input.value?.focus({ preventScroll: true });
 }
 
 async function paste() {
@@ -100,7 +112,7 @@ const sizeOf = (v, video) => {
     <label for="xlink">Paste a link to a post on X</label>
     <div class="field" :class="{ invalid: !!error && !post }">
       <input
-        id="xlink" v-model="link" type="url" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false"
+        id="xlink" ref="input" v-model="link" type="url" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false"
         enterkeyhint="go" placeholder="https://x.com/…/status/…" :disabled="busy"
         aria-describedby="xlink-hint" :aria-invalid="!!error && !post"
       >
@@ -161,6 +173,10 @@ const sizeOf = (v, video) => {
         </div>
       </li>
     </ul>
+
+    <button class="btn ghost again" type="button" @click="again">
+      <span aria-hidden="true">↓</span> Download from another post
+    </button>
   </section>
 
   <p class="note muted">Only download videos you have the right to use, and credit the creator.</p>
@@ -221,6 +237,8 @@ const sizeOf = (v, video) => {
 
 .row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
 .row .btn { flex: 1 1 auto; }
+
+.again { width: 100%; margin-top: 22px; }
 
 .note { margin: 18px 0 0; font-size: .88rem; }
 </style>
