@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Block oversized image reads",
+      "trigger": "PreToolUse",
+      "description": "Refuses to read an image over 2000 px on a side, since that fails the model request.",
+      "matcher": "read_file|Read",
+      "action": {
+        "type": "command",
+        "command": "python3 .kiro/hooks/check-image-size.py",
+        "timeout": 10
+      }
+    }
+  ]
+}
