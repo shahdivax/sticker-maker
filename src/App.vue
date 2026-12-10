@@ -8,6 +8,8 @@ import StickerResult from './components/StickerResult.vue';
 const source = shallowRef(null);  // see lib/source.js for the shape
 const result = shallowRef(null);  // { blob, size }
 const editorKey = ref(0);         // remount the editor per source so its state resets
+const pickerKey = ref(0);         // remount the picker on "Make another" so the old link is cleared
+const pickStep = ref(null);
 const editStep = ref(null);
 const resultStep = ref(null);
 
@@ -26,6 +28,12 @@ function onSource(s) {
 function onResult(r) {
   result.value = r;
   reveal(resultStep);
+}
+function restart() {
+  source.value = null;
+  result.value = null;
+  pickerKey.value++;
+  reveal(pickStep);
 }
 
 const faqs = [
@@ -60,14 +68,14 @@ const faqs = [
     <main id="sheet" class="sheet" tabindex="-1" aria-label="Sticker maker">
       <!-- The one decorative flourish: a die-cut sticker stuck on the sheet's corner, its edge lifting. -->
       <div class="hero-sticker" aria-hidden="true"><span>4s</span><small>max</small></div>
-      <Step :n="1" title="Pick a clip" :done="!!source">
-        <SourcePicker @source="onSource" />
+      <Step ref="pickStep" :n="1" title="Pick a clip" :done="!!source">
+        <SourcePicker :key="pickerKey" @source="onSource" />
       </Step>
       <Step v-if="source" ref="editStep" :n="2" title="Trim and frame" :done="!!result">
         <StickerEditor :key="editorKey" :source="source" @result="onResult" />
       </Step>
       <Step v-if="result" ref="resultStep" :n="3" title="Send it">
-        <StickerResult :blob="result.blob" :size="result.size" />
+        <StickerResult :blob="result.blob" :size="result.size" @restart="restart" />
       </Step>
     </main>
 

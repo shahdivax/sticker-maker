@@ -3,6 +3,7 @@ import { computed, watch, onUnmounted } from 'vue';
 import { STICKER_LIMIT } from '../lib/render.js';
 
 const props = defineProps({ blob: { type: Blob, required: true }, size: { type: Number, required: true } });
+defineEmits(['restart']);
 
 const url = computed(() => URL.createObjectURL(props.blob));
 watch(url, (_, old) => URL.revokeObjectURL(old));
@@ -39,6 +40,10 @@ const share = () => navigator.share({ files: [file.value] }).catch(() => {});
         <li>Open a WhatsApp chat and paste it into the message box.</li>
         <li>Send it. Tap it in the chat to save it to your stickers.</li>
       </ol>
+
+      <button class="btn ghost again" type="button" @click="$emit('restart')">
+        <span aria-hidden="true">✂</span> Make another sticker
+      </button>
     </div>
   </div>
 </template>
@@ -75,4 +80,6 @@ const share = () => navigator.share({ files: [file.value] }).catch(() => {});
 .how li { margin-bottom: 4px; padding-left: 4px; }
 .how li::marker { color: var(--ink); font-weight: 800; }
 .how b { color: var(--ink); }
+
+.again { width: 100%; margin-top: 20px; gap: 8px; }
 </style>
