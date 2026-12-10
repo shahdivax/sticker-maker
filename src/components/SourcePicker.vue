@@ -51,7 +51,7 @@ function onLink() {
   run('Finding the clip…', async () => {
     const media = await resolveLink(value);
     const i = linkedIndex(value);
-    const one = media.length === 1 ? media[0] : media[i];
+    const one = media.length === 1 ? media[0] : media.find((m) => m.index === i);
     if (one) return pick(one);
     choices.value = media;
   });

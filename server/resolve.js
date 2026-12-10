@@ -53,9 +53,16 @@ async function x(url) {
   if (!res.ok) throw new ResolveError(`X lookup failed (HTTP ${res.status}).`, 502);
   const { tweet } = await res.json();
   // Animated GIFs on X are served as MP4. Photos can't become animated stickers, so they're skipped.
-  return (tweet?.media?.all ?? [])
-    .filter((m) => m.type === 'video' || m.type === 'gif')
-    .map((m) => ({ url: bestVariant(m), kind: 'video', thumb: m.thumbnail_url, width: m.width, height: m.height }));
+  // `index` keeps the clip's place in the post (photos included) so /photo/N and /video/N links pick
+  // the right one. Clips from a quoted post come after the post's own and have no index.
+  const clips = (list, own) => (list ?? [])
+    .map((m, i) => ({ m, i }))
+    .filter(({ m }) => m.type === 'video' || m.type === 'gif')
+    .map(({ m, i }) => ({
+      url: bestVariant(m), kind: 'video', thumb: m.thumbnail_url, width: m.width, height: m.height,
+      ...(own && { index: i }),
+    }));
+  return [...clips(tweet?.media?.all, true), ...clips(tweet?.quote?.media?.all, false)];
 }
 
 const bestVariant = (m) =>
