@@ -1,5 +1,6 @@
 <script setup>
 import { ref, computed, nextTick } from 'vue';
+import CoffeeLink from './CoffeeLink.vue';
 import {
   lookupPost, estimateBytes, formatBytes, formatTime, qualityName, fetchWithProgress, saveBlob, stickerVariant,
 } from '../lib/xvideo.js';
@@ -14,6 +15,7 @@ const status = ref('');       // announced to screen readers
 const looking = ref(false);
 const job = ref(null);        // { key, progress, controller } while a download runs
 const results = ref(null);
+const saved = ref(false);     // a video from this post was saved, so the quiet support note shows
 
 const busy = computed(() => looking.value || !!job.value);
 
@@ -22,6 +24,7 @@ async function lookup() {
   if (!value) { error.value = 'Paste a link first.'; return; }
   error.value = '';
   post.value = null;
+  saved.value = false;
   looking.value = true;
   status.value = 'Looking up the post…';
   try {
@@ -44,6 +47,7 @@ const input = ref(null);
 async function again() {
   job.value?.controller.abort();
   post.value = null;
+  saved.value = false;
   link.value = '';
   error.value = '';
   status.value = '';
@@ -75,6 +79,7 @@ async function run(key, url, label, then) {
       // Network or CORS trouble: let the browser open the file itself, where Save works.
       window.open(url, '_blank', 'noopener,noreferrer');
       status.value = '';
+      if (!key.endsWith(':sticker')) saved.value = true; // the file opened so the user can save it
       error.value = 'The download was blocked, so the video opened in a new tab. Press and hold it (or right-click) to save it.';
     } else error.value = err.message;
   } finally {
@@ -87,6 +92,7 @@ const fileName = (i, v) => `${post.value.author.handle || 'x'}-${post.value.id}$
 function download(i, v) {
   run(`${i}:${v.url}`, v.url, `Downloading ${v.height}p`, (blob) => {
     saveBlob(blob, fileName(i, v));
+    saved.value = true;
     status.value = `Saved ${fileName(i, v)}.`;
   });
 }
@@ -179,6 +185,7 @@ const sizeOf = (v, video) => {
     </button>
   </section>
 
+  <CoffeeLink v-if="saved && post?.videos.length" message="Liked your download? Even the smallest support helps keep peel. free." />
   <p class="note muted">Only download videos you have the right to use, and credit the creator.</p>
 </template>
 

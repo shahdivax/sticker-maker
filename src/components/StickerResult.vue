@@ -1,6 +1,7 @@
 <script setup>
 import { computed, watch, onUnmounted } from 'vue';
 import { STICKER_LIMIT } from '../lib/render.js';
+import CoffeeLink from './CoffeeLink.vue';
 
 const props = defineProps({ blob: { type: Blob, required: true }, size: { type: Number, required: true } });
 defineEmits(['restart']);
@@ -44,6 +45,8 @@ const share = () => navigator.share({ files: [file.value] }).catch(() => {});
       <button class="btn ghost again" type="button" @click="$emit('restart')">
         <span aria-hidden="true">✂</span> Make another sticker
       </button>
+
+      <CoffeeLink variant="result" />
     </div>
   </div>
 </template>

@@ -6,6 +6,7 @@ import StickerEditor from './components/StickerEditor.vue';
 import StickerResult from './components/StickerResult.vue';
 import SideMenu from './components/SideMenu.vue';
 import XDownloader from './components/XDownloader.vue';
+import CoffeeLink from './components/CoffeeLink.vue';
 import { loadSource } from './lib/source.js';
 
 // Two tools on one page, each with its own path. The build also writes x-video-downloader/index.html
@@ -160,8 +161,18 @@ const faqs = computed(() => (tool.value === 'x' ? xFaqs : makerFaqs));
     </section>
 
     <footer class="foot on-mat">
-      <span>peel. makes stickers and saves X videos in your browser.</span>
-      <a href="#sheet">Back to the tool</a>
+      <div class="foot-about">
+        <span>peel. makes stickers and saves X videos in your browser.</span>
+        <span class="credit">
+          <span>Made by Divax Shah</span>
+          <span class="credit-item"><span aria-hidden="true">·</span> <a href="https://divaxshah.com" target="_blank" rel="noopener noreferrer">divaxshah.com</a></span>
+          <span class="credit-item"><span aria-hidden="true">·</span> <a href="https://x.com/divax_shah_" target="_blank" rel="noopener noreferrer">@divax_shah_</a></span>
+        </span>
+      </div>
+      <div class="foot-links">
+        <CoffeeLink variant="foot" />
+        <a href="#sheet">Back to the tool</a>
+      </div>
     </footer>
   </div>
 </template>
@@ -278,5 +289,11 @@ details p { margin: 0 0 16px; color: var(--mat-muted); max-width: 58ch; }
   grid-area: foot; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px;
   padding-top: 20px; border-top: 1px solid var(--mat-grid-strong); color: var(--mat-muted); font-size: .95rem;
 }
+.foot-about { display: grid; gap: 4px; }
+.credit { display: flex; flex-wrap: wrap; gap: 2px 8px; font-size: .9rem; }
+.credit-item { display: inline-flex; gap: 8px; white-space: nowrap; }
+@media (max-width: 560px) { .credit > span:first-child { flex-basis: 100%; } .credit > .credit-item:nth-child(2) > span[aria-hidden] { display: none; } }
+.credit a { color: var(--cream); font-weight: 650; text-underline-offset: 4px; border-radius: 4px; }
+.foot-links { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 18px; }
 .foot a { color: var(--cream); font-weight: 650; text-underline-offset: 4px; border-radius: 4px; }
 </style>
