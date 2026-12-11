@@ -124,13 +124,13 @@ const fmt = (t) => `${t.toFixed(1)} seconds`;
 
 .window {
   position: absolute; top: -6px; bottom: -6px; cursor: grab; min-width: 4px;
-  background: #ffd23f59; border: 3px solid var(--ink); border-radius: 12px;
-  box-shadow: 0 0 0 3px var(--sun);
+  background: #ff5a9e40; border: 3px solid var(--ink); border-radius: 12px;
+  box-shadow: 0 0 0 3px var(--pink);
 }
 .grabbing .window { cursor: grabbing; }
 .edge {
   position: absolute; top: 50%; width: 26px; height: 52px; translate: 0 -50%; cursor: ew-resize;
-  border-radius: 9px; background: var(--sun); border: 3px solid var(--ink); touch-action: none;
+  border-radius: 9px; background: var(--pink); border: 3px solid var(--ink); touch-action: none;
 }
 /* bigger invisible hit area for fingers */
 .edge::before { content: ''; position: absolute; inset: -10px -12px; }
@@ -138,7 +138,7 @@ const fmt = (t) => `${t.toFixed(1)} seconds`;
 .edge.start { left: -16px; }
 .edge.end { right: -16px; }
 .edge:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
-.playhead { position: absolute; top: 18px; bottom: 18px; width: 3px; margin-left: -1.5px; border-radius: 2px; background: var(--pink); pointer-events: none; }
+.playhead { position: absolute; top: 18px; bottom: 18px; width: 3px; margin-left: -1.5px; border-radius: 2px; background: var(--ink); pointer-events: none; }
 
 .readout { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; margin: 14px -14px 0; font-variant-numeric: tabular-nums; }
 .readout b { font-weight: 800; }

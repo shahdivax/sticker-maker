@@ -70,8 +70,8 @@ const supportOpen = inject('supportOpen', ref(false));
   min-height: 36px; padding: 0 14px 0 11px;
   border: 1.5px solid var(--mat-grid-strong); color: var(--cream); font-size: .9rem;
 }
-.bmc.foot .cup { color: var(--sun); }
-.bmc.foot:focus-visible { outline-color: var(--sun); }
+.bmc.foot .cup { color: var(--pink-text); }
+.bmc.foot:focus-visible { outline-color: var(--pink); }
 @media (hover: hover) and (pointer: fine) {
   .bmc.foot:hover { background: #ffffff14; border-color: var(--cream); }
 }

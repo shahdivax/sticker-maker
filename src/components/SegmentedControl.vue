@@ -30,7 +30,7 @@ label {
   font-weight: 650; color: var(--muted); cursor: pointer; white-space: nowrap; user-select: none;
   transition: background-color 150ms, color 150ms;
 }
-label.on { background: var(--ink); color: var(--sun); }
+label.on { background: var(--ink); color: var(--pink); }
 label:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
 @media (hover: hover) and (pointer: fine) { label:not(.on):hover { color: var(--ink); } }
 </style>

@@ -61,7 +61,7 @@ const onClick = (e) => { if (e.target === dialog.value) close(); };
 .sponsors { grid-area: sponsors; }
 .head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
 h2 { margin: 0; font-size: 1rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--mat-muted); }
-.open-count { font-size: .85rem; font-weight: 650; color: var(--sun); }
+.open-count { font-size: .85rem; font-weight: 650; color: var(--pink-text); }
 
 .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
 .slot {
@@ -81,11 +81,11 @@ h2 { margin: 0; font-size: 1rem; font-weight: 800; letter-spacing: .06em; text-t
 .empty span:not(.plus) { color: var(--mat-muted); }
 .slot .plus, .plus {
   display: grid; place-items: center; width: 34px; height: 34px; margin-bottom: 6px; border-radius: 50%;
-  background: var(--sun); color: var(--ink); font-size: 1.5rem; font-weight: 800; line-height: 1;
+  background: var(--pink); color: var(--ink); font-size: 1.5rem; font-weight: 800; line-height: 1;
   box-shadow: 0 0 0 3px var(--die);
 }
 @media (hover: hover) and (pointer: fine) {
-  .empty:hover { background: #ffffff1a; border-color: var(--sun); transform: rotate(-1.5deg); }
+  .empty:hover { background: #ffffff1a; border-color: var(--pink); transform: rotate(-1.5deg); }
   .filled:hover { transform: rotate(-1.5deg) scale(1.02); }
 }
 @media (max-width: 380px) { .slot b { font-size: .85rem; } .slot span { font-size: .72rem; } }

@@ -9,6 +9,7 @@ import XDownloader from './components/XDownloader.vue';
 import CoffeeLink from './components/CoffeeLink.vue';
 import SupportPopup from './components/SupportPopup.vue';
 import SponsorSlots from './components/SponsorSlots.vue';
+import PeelDot from './components/PeelDot.vue';
 import { loadSource } from './lib/source.js';
 
 // Two tools on one page, each with its own path. The build also writes x-video-downloader/index.html
@@ -115,8 +116,7 @@ const faqs = computed(() => (tool.value === 'x' ? xFaqs : makerFaqs));
     <header class="intro on-mat">
       <div class="top-row">
         <a class="logo" href="/" @click.prevent="navigate('maker')">
-          <span class="logo-mark" aria-hidden="true">p.</span>
-          <span class="logo-word">peel.</span>
+          <span class="logo-word">peel<PeelDot /><span class="sr-only">.</span></span>
         </a>
         <SideMenu :current="tool" :tools="TOOLS" @navigate="navigate" />
       </div>
@@ -126,7 +126,7 @@ const faqs = computed(() => (tool.value === 'x' ? xFaqs : makerFaqs));
         <p class="lede">Paste a post link. Get every video in it, in the quality you want<span class="wide-only">, or turn one into a sticker</span>.</p>
         <ul class="facts">
           <li><span class="chip pink" aria-hidden="true">✦</span>Free</li>
-          <li><span class="chip sun" aria-hidden="true">✦</span>Up to 4K</li>
+          <li><span class="chip soft" aria-hidden="true">✦</span>Up to 4K</li>
           <li><span class="chip sky" aria-hidden="true">✦</span>All videos in a post</li>
         </ul>
       </template>
@@ -139,7 +139,7 @@ const faqs = computed(() => (tool.value === 'x' ? xFaqs : makerFaqs));
 
       <ul class="facts">
         <li><span class="chip pink" aria-hidden="true">✦</span><span>Free<span class="wide-only">, no watermark</span></span></li>
-        <li><span class="chip sun" aria-hidden="true">✦</span>No account</li>
+        <li><span class="chip soft" aria-hidden="true">✦</span>No account</li>
         <li><span class="chip sky" aria-hidden="true">✦</span><span><span class="wide-only">Made on</span><span class="phone-only">On</span> your device</span></li>
       </ul>
       </template>
@@ -202,7 +202,7 @@ const faqs = computed(() => (tool.value === 'x' ? xFaqs : makerFaqs));
 <style scoped>
 .skip {
   position: absolute; left: 12px; top: -100px; z-index: 10; padding: 10px 16px; border-radius: 10px;
-  background: var(--sun); color: var(--ink); font-weight: 700; text-decoration: none;
+  background: var(--pink); color: var(--ink); font-weight: 700; text-decoration: none;
 }
 .skip:focus { top: 12px; }
 
@@ -234,11 +234,7 @@ h1:focus { outline: none; }
 }
 @media (max-width: 560px) { .x-tool { padding-top: 12px; } .tool-title { margin-bottom: 10px; } }
 .logo { display: inline-flex; align-items: center; gap: 10px; color: var(--cream); text-decoration: none; border-radius: 12px; }
-.logo-mark {
-  display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; rotate: -8deg;
-  background: var(--sun); color: var(--ink); font-weight: 800; font-size: 1.1rem; box-shadow: 0 0 0 3px var(--die);
-}
-.logo-word { font-weight: 800; font-size: 1.4rem; letter-spacing: -.03em; }
+.logo-word { display: inline-flex; align-items: flex-end; font-weight: 800; font-size: 1.75rem; letter-spacing: -.05em; line-height: 1; padding: 4px 2px; }
 
 h1 {
   margin: 32px 0 16px; max-width: 11ch;
@@ -258,7 +254,7 @@ h1 {
 .users-dot { width: 8px; height: 8px; border-radius: 50%; background: #7ee2a8; box-shadow: 0 0 0 3px #7ee2a833; }
 @media (max-width: 560px) { .users { margin-top: 10px; padding: 3px 11px 3px 9px; font-size: .8rem; } .users-dot { width: 7px; height: 7px; } }
 .chip { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 7px; color: var(--ink); font-size: .7rem; }
-.pink { background: var(--pink); } .sun { background: var(--sun); } .sky { background: var(--sky); }
+.pink { background: var(--pink); } .soft { background: var(--pink-soft); } .sky { background: var(--sky); }
 
 .hero-sticker {
   position: absolute; right: -4px; top: -34px; z-index: 1; display: grid; place-items: center; align-content: center;
@@ -307,8 +303,7 @@ details p { margin: 0 0 16px; color: var(--mat-muted); max-width: 58ch; }
   .phone-only { display: inline; }
   .wide-only { display: none; }
   .page { gap: 20px; padding-top: max(12px, env(safe-area-inset-top)); }
-  .logo-mark { width: 32px; height: 32px; border-radius: 10px; font-size: .95rem; }
-  .logo-word { font-size: 1.2rem; }
+  .logo-word { font-size: 1.5rem; }
   h1 { margin: 10px 0 8px; max-width: none; font-size: clamp(2rem, 9.4vw, 2.4rem); }
   .lede { margin-bottom: 12px; font-size: 1rem; line-height: 1.4; }
   .facts { gap: 6px 12px; font-size: .82rem; }

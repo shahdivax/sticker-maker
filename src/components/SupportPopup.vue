@@ -101,7 +101,7 @@ onUnmounted(() => {
 .support-head { display: flex; align-items: center; gap: 10px; padding-right: 32px; }
 .support-mark {
   flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; rotate: -8deg;
-  background: var(--sun); color: var(--ink); font-weight: 800; font-size: .85rem; box-shadow: 0 0 0 2px var(--ink);
+  background: var(--pink); color: var(--ink); font-weight: 800; font-size: .85rem; box-shadow: 0 0 0 2px var(--ink);
 }
 .support-title { margin: 0; font-weight: 800; font-size: 1.05rem; letter-spacing: -.02em; line-height: 1.2; }
 .support-body { margin: 10px 0 14px; color: var(--muted); font-size: .93rem; line-height: 1.45; text-wrap: pretty; }

@@ -56,7 +56,7 @@ const onClick = (e) => { if (e.target === dialog.value) hide(); };
   font-weight: 700; cursor: pointer; transition: background-color .15s, color .15s;
 }
 .menu-btn svg { width: 22px; height: 22px; }
-.menu-btn:focus-visible { outline-color: var(--sun); }
+.menu-btn:focus-visible { outline-color: var(--pink); }
 .menu-btn:active { transform: scale(.97); }
 @media (hover: hover) and (pointer: fine) { .menu-btn:hover { background: var(--cream); color: var(--mat); } }
 

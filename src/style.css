@@ -2,7 +2,7 @@
 
 /* One fixed theme. Contrast (WCAG 2.2, measured):
    cream on mat 9.4:1 · mat-muted on mat 6.0:1 · ink on paper 17:1 · muted on paper 7.0:1
-   ink on pink 6.9:1 · ink on sun 13:1 · --edge on paper 3.4:1 (control outlines) · focus on paper 7.6:1 */
+   ink on pink 6.9:1 · pink on ink 6.4:1 · pink on mat 3.4:1 (focus rings) · --edge on paper 3.4:1 (control outlines) · focus on paper 7.6:1 */
 :root {
   color-scheme: light;
   --mat: #1f4a3b;          /* cutting mat */
@@ -18,7 +18,8 @@
   --edge: #8c8578;
   --cut: #cfc6b4;          /* decorative cut lines */
   --pink: #ff5a9e;         /* primary actions */
-  --sun: #ffd23f;          /* highlights, selection */
+  --pink-soft: #ffc2da;    /* pink tint for highlights and selected areas */
+  --pink-text: #ff9cc6;    /* pink for text and icons on the mat: 5.1:1 */
   --sky: #4cc3f0;
   --die: #ffffff;          /* the white border around a die-cut sticker */
   --danger: #b3261e;
@@ -54,7 +55,7 @@ button { user-select: none; -webkit-user-select: none; }
 input[type=url], input[type=text] { font-size: 16px; } /* below 16px iOS zooms the page */
 
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
-.on-mat :focus-visible, .on-mat:focus-visible { outline-color: var(--sun); }
+.on-mat :focus-visible, .on-mat:focus-visible { outline-color: var(--pink); }
 
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 10px;
@@ -67,7 +68,6 @@ input[type=url], input[type=text] { font-size: 16px; } /* below 16px iOS zooms t
 .btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 0 0 var(--ink); }
 .btn:disabled { cursor: not-allowed; background: var(--paper-2); color: var(--muted); border-color: var(--edge); box-shadow: none; }
 .btn.ghost { background: var(--paper); }
-.btn.sun { background: var(--sun); }
 @media (hover: hover) and (pointer: fine) {
   .btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 4px 0 var(--ink); }
 }

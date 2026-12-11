@@ -74,7 +74,7 @@ const share = () => navigator.share({ files: [file.value] }).catch(() => {});
 .size { display: grid; gap: 2px; margin: 0 0 16px; padding: 12px 14px; border-radius: 14px; border: 2px solid; }
 .size b { font-size: 1.2rem; font-weight: 800; }
 .size.ok { background: #dff5e6; border-color: #1f7a45; color: #124a2a; }
-.size.big { background: #fff1c2; border-color: var(--warn); color: #5c3600; }
+.size.big { background: #ffe3ee; border-color: var(--warn); color: #5c3600; }
 
 .actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .actions .btn { flex: 1 1 auto; }

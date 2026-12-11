@@ -131,7 +131,7 @@ async function paste() {
   border: 2px dashed var(--edge); border-radius: 20px; background: var(--paper-2);
   transition: border-color .15s, background-color .15s;
 }
-.drop.dragging { border-color: var(--ink); background: #fff1c2; }
+.drop.dragging { border-color: var(--ink); background: #ffe3ee; }
 .drop p { margin: 8px 0 0; }
 
 .drop-art { position: relative; width: 170px; height: 64px; margin-bottom: 14px; }
@@ -140,7 +140,7 @@ async function paste() {
   font-weight: 800; font-size: .85rem; color: var(--ink); box-shadow: var(--shadow-sticker);
   transition: transform 260ms var(--ease-out);
 }
-.c1 { left: 6px; rotate: -12deg; background: var(--sun); }
+.c1 { left: 6px; rotate: -12deg; background: var(--pink-soft); }
 .c2 { left: 54px; top: 0; rotate: 4deg; background: var(--pink); z-index: 1; }
 .c3 { left: 102px; rotate: 14deg; background: var(--sky); }
 @media (hover: hover) and (pointer: fine) {

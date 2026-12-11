@@ -173,7 +173,7 @@ const sizeOf = (v, video) => {
         </ul>
 
         <div class="row">
-          <button type="button" class="btn sun" :disabled="busy" @click="sticker(i, video)">
+          <button type="button" class="btn" :disabled="busy" @click="sticker(i, video)">
             <span aria-hidden="true">✂</span>
             {{ running(`${i}:sticker`) ? `Loading… ${pct(`${i}:sticker`) ?? ''}${pct(`${i}:sticker`) != null ? '%' : ''}` : 'Make a sticker from this' }}
           </button>
@@ -204,7 +204,7 @@ const sizeOf = (v, video) => {
 .who { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .avatar {
   flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%;
-  background: var(--ink); color: var(--sun); font-weight: 800;
+  background: var(--ink); color: var(--pink); font-weight: 800;
 }
 .names { display: grid; min-width: 0; line-height: 1.25; }
 .names > * { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -224,20 +224,20 @@ const sizeOf = (v, video) => {
   position: absolute; left: 10px; bottom: 10px; padding: 2px 9px; border-radius: 8px;
   background: var(--ink); color: var(--cream); font-weight: 700; font-size: .85rem; font-variant-numeric: tabular-nums;
 }
-.badge.quoted { left: auto; right: 10px; background: var(--sun); color: var(--ink); }
+.badge.quoted { left: auto; right: 10px; background: var(--pink); color: var(--ink); }
 
 .qualities { display: grid; gap: 8px; margin: 18px 0 0; padding: 0; list-style: none; }
 .quality {
   --p: 0%;
   position: relative; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 0 16px;
   border: 2px solid var(--ink); border-radius: 14px; cursor: pointer; text-align: left; overflow: hidden;
-  background: linear-gradient(90deg, var(--sun) var(--p), var(--paper) var(--p));
+  background: linear-gradient(90deg, var(--pink) var(--p), var(--paper) var(--p));
   transition: transform 140ms var(--ease-out);
 }
 .quality:active:not(:disabled) { transform: scale(.98); }
 .quality:disabled:not(.on) { cursor: not-allowed; border-color: var(--edge); color: var(--muted); }
 .quality.on { cursor: progress; }
-@media (hover: hover) and (pointer: fine) { .quality:hover:not(:disabled) { background: var(--sun); } }
+@media (hover: hover) and (pointer: fine) { .quality:hover:not(:disabled) { background: var(--pink); } }
 .q { display: flex; align-items: baseline; gap: 8px; flex: 1; min-width: 0; }
 .q b { font-size: 1.1rem; font-weight: 800; font-variant-numeric: tabular-nums; }
 .tag { font-size: .8rem; font-weight: 700; }

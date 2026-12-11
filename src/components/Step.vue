@@ -41,7 +41,7 @@ h2:focus { outline: none; }
 h2:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; border-radius: 8px; }
 .n {
   flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 11px; rotate: -6deg;
-  background: var(--sun); color: var(--ink); font-size: 1rem; font-weight: 800; border: 2px solid var(--ink);
+  background: var(--pink); color: var(--ink); font-size: 1rem; font-weight: 800; border: 2px solid var(--ink);
 }
-.n.done { background: var(--ink); color: var(--sun); }
+.n.done { background: var(--ink); color: var(--pink); }
 </style>
