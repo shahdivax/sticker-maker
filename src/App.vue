@@ -127,6 +127,7 @@ const faqs = computed(() => (tool.value === 'x' ? xFaqs : makerFaqs));
       </ul>
       </template>
 
+      <p class="users"><span class="users-dot" aria-hidden="true"></span><b>2,000+</b> active users</p>
     </header>
 
     <main id="sheet" class="sheet" tabindex="-1" :aria-label="tool === 'x' ? 'X video downloader' : 'Sticker maker'">
@@ -227,6 +228,14 @@ h1 {
 
 .facts { display: flex; flex-wrap: wrap; gap: 10px 18px; margin: 0; padding: 0; list-style: none; font-weight: 600; font-size: .95rem; }
 .facts li { display: inline-flex; align-items: center; gap: 8px; }
+.users {
+  display: inline-flex; align-items: center; gap: 8px; margin: 16px 0 0; padding: 5px 13px 5px 11px;
+  border: 1.5px solid var(--mat-grid-strong); border-radius: 999px; color: var(--cream);
+  font-size: .9rem; font-weight: 600; line-height: 1.3;
+}
+.users b { font-weight: 800; }
+.users-dot { width: 8px; height: 8px; border-radius: 50%; background: #7ee2a8; box-shadow: 0 0 0 3px #7ee2a833; }
+@media (max-width: 560px) { .users { margin-top: 10px; padding: 3px 11px 3px 9px; font-size: .8rem; } .users-dot { width: 7px; height: 7px; } }
 .chip { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 7px; color: var(--ink); font-size: .7rem; }
 .pink { background: var(--pink); } .sun { background: var(--sun); } .sky { background: var(--sky); }
 
