@@ -8,6 +8,7 @@ import SideMenu from './components/SideMenu.vue';
 import XDownloader from './components/XDownloader.vue';
 import CoffeeLink from './components/CoffeeLink.vue';
 import SupportPopup from './components/SupportPopup.vue';
+import SponsorSlots from './components/SponsorSlots.vue';
 import { loadSource } from './lib/source.js';
 
 // Two tools on one page, each with its own path. The build also writes x-video-downloader/index.html
@@ -143,7 +144,7 @@ const faqs = computed(() => (tool.value === 'x' ? xFaqs : makerFaqs));
       </ul>
       </template>
 
-      <p class="users"><span class="users-dot" aria-hidden="true"></span><b>15,000+</b> active users</p>
+      <p class="users"><span class="users-dot" aria-hidden="true"></span><b>20,000+</b> active users</p>
     </header>
 
     <main id="sheet" class="sheet" tabindex="-1" :aria-label="tool === 'x' ? 'X video downloader' : 'Sticker maker'">
@@ -166,6 +167,8 @@ const faqs = computed(() => (tool.value === 'x' ? xFaqs : makerFaqs));
       </Step>
       </div>
     </main>
+
+    <SponsorSlots />
 
     <section class="faq on-mat" aria-labelledby="faq-title">
       <h2 id="faq-title">Good to know</h2>
@@ -208,13 +211,13 @@ const faqs = computed(() => (tool.value === 'x' ? xFaqs : makerFaqs));
   display: grid; gap: 28px;
   width: min(100% - 28px, 1180px); margin-inline: auto;
   padding: max(18px, env(safe-area-inset-top)) 0 max(28px, env(safe-area-inset-bottom));
-  grid-template-areas: 'intro' 'sheet' 'faq' 'foot';
+  grid-template-areas: 'intro' 'sheet' 'sponsors' 'faq' 'foot';
 }
 @media (min-width: 960px) {
   .page {
     grid-template-columns: minmax(0, 1fr) minmax(0, 560px); column-gap: 56px; row-gap: 56px; padding-top: 40px;
-    grid-template-rows: auto 1fr auto;
-    grid-template-areas: 'intro sheet' 'faq sheet' 'foot foot';
+    grid-template-rows: auto auto 1fr auto;
+    grid-template-areas: 'intro sheet' 'sponsors sheet' 'faq sheet' 'foot foot';
     align-items: start;
   }
 }
