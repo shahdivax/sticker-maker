@@ -7,6 +7,7 @@ import {
 
 // toSticker(blob) loads a clip into the sticker maker. It's a prop, not an event, so its errors show here.
 const props = defineProps({ toSticker: { type: Function, required: true } });
+const emit = defineEmits(['saved']); // a video finished saving, so the support card can show
 
 const link = ref('');
 const post = ref(null);
@@ -79,7 +80,7 @@ async function run(key, url, label, then) {
       // Network or CORS trouble: let the browser open the file itself, where Save works.
       window.open(url, '_blank', 'noopener,noreferrer');
       status.value = '';
-      if (!key.endsWith(':sticker')) saved.value = true; // the file opened so the user can save it
+      if (!key.endsWith(':sticker')) { saved.value = true; emit('saved'); } // the file opened so the user can save it
       error.value = 'The download was blocked, so the video opened in a new tab. Press and hold it (or right-click) to save it.';
     } else error.value = err.message;
   } finally {
@@ -93,6 +94,7 @@ function download(i, v) {
   run(`${i}:${v.url}`, v.url, `Downloading ${v.height}p`, (blob) => {
     saveBlob(blob, fileName(i, v));
     saved.value = true;
+    emit('saved');
     status.value = `Saved ${fileName(i, v)}.`;
   });
 }

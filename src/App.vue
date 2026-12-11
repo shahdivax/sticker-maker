@@ -7,6 +7,7 @@ import StickerResult from './components/StickerResult.vue';
 import SideMenu from './components/SideMenu.vue';
 import XDownloader from './components/XDownloader.vue';
 import CoffeeLink from './components/CoffeeLink.vue';
+import SupportPopup from './components/SupportPopup.vue';
 import { loadSource } from './lib/source.js';
 
 // Two tools on one page, each with its own path. The build also writes x-video-downloader/index.html
@@ -53,6 +54,14 @@ const pickStep = ref(null);
 const editStep = ref(null);
 const resultStep = ref(null);
 
+// Small support card shown each time a sticker is made or an X video is saved.
+const supportOpen = ref(false);
+const supportTick = ref(0);
+function showSupport() {
+  supportTick.value++;
+  supportOpen.value = true;
+}
+
 // After each step, send focus (and the view) to the next one so keyboard and screen-reader users follow along.
 async function reveal(step) {
   await nextTick();
@@ -67,6 +76,7 @@ function onSource(s) {
 }
 function onResult(r) {
   result.value = r;
+  showSupport();
   reveal(resultStep);
 }
 function restart() {
@@ -127,13 +137,13 @@ const faqs = computed(() => (tool.value === 'x' ? xFaqs : makerFaqs));
       </ul>
       </template>
 
-      <p class="users"><span class="users-dot" aria-hidden="true"></span><b>2,000+</b> active users</p>
+      <p class="users"><span class="users-dot" aria-hidden="true"></span><b>5,000+</b> active users</p>
     </header>
 
     <main id="sheet" class="sheet" tabindex="-1" :aria-label="tool === 'x' ? 'X video downloader' : 'Sticker maker'">
       <div v-show="tool === 'x'" class="x-tool">
         <h2 class="tool-title"><span class="n" aria-hidden="true">↓</span>Find the videos</h2>
-        <XDownloader :to-sticker="stickerFromVideo" />
+        <XDownloader :to-sticker="stickerFromVideo" @saved="showSupport" />
       </div>
       <!-- v-show, not v-if: switching tools keeps a sticker in progress. -->
       <div v-show="tool === 'maker'">
@@ -176,6 +186,8 @@ const faqs = computed(() => (tool.value === 'x' ? xFaqs : makerFaqs));
       </div>
     </footer>
   </div>
+
+  <SupportPopup :open="supportOpen" :tick="supportTick" @close="supportOpen = false" />
 </template>
 
 <style scoped>
