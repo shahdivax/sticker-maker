@@ -1,6 +1,7 @@
 <script setup>
 // The side menu: a native <dialog>, so focus is trapped inside, Esc closes it, and the page behind is inert.
 import { ref } from 'vue';
+import CoffeeLink from './CoffeeLink.vue';
 
 defineProps({
   current: { type: String, required: true },
@@ -40,7 +41,10 @@ const onClick = (e) => { if (e.target === dialog.value) hide(); };
           </li>
         </ul>
       </nav>
-      <p class="foot">Free, no account, nothing saved.</p>
+      <div class="foot">
+        <CoffeeLink variant="menu" />
+        <p>Free, no account, nothing saved.</p>
+      </div>
     </div>
   </dialog>
 </template>
@@ -94,5 +98,6 @@ a[aria-current='page'] { background: var(--paper-2); border-color: var(--ink); }
 .words { display: grid; line-height: 1.3; }
 .words b { font-size: 1.05rem; }
 .words span { color: var(--muted); font-size: .9rem; }
-.foot { margin: auto 0 0; padding-top: 16px; color: var(--muted); font-size: .88rem; }
+.foot { display: grid; justify-items: start; gap: 4px; margin: auto 0 0; padding-top: 16px; border-top: 2px dashed var(--cut); }
+.foot p { margin: 0; color: var(--muted); font-size: .88rem; }
 </style>

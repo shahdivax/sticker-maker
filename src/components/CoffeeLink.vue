@@ -5,11 +5,15 @@ defineProps({
   variant: { type: String, default: 'result' },
   message: { type: String, default: 'Liked your sticker? Even the smallest support helps keep peel. free.' },
 });
+import { inject, ref } from 'vue';
+
 const HREF = 'https://buymeacoffee.com/divax12345m';
+// While the support card is on screen, the inline note waits, so there's only one ask at a time.
+const supportOpen = inject('supportOpen', ref(false));
 </script>
 
 <template>
-  <div v-if="variant === 'result'" class="bmc-note">
+  <div v-if="variant === 'result' && !supportOpen" class="bmc-note">
     <p>{{ message }}</p>
     <a class="bmc pill" :href="HREF" target="_blank" rel="noopener noreferrer">
       <svg class="cup" viewBox="0 0 24 24" aria-hidden="true">
@@ -21,7 +25,7 @@ const HREF = 'https://buymeacoffee.com/divax12345m';
       <span class="sr-only">(opens in a new tab)</span>
     </a>
   </div>
-  <a v-else class="bmc foot" :href="HREF" target="_blank" rel="noopener noreferrer">
+  <a v-else-if="variant !== 'result'" class="bmc" :class="variant" :href="HREF" target="_blank" rel="noopener noreferrer">
     <svg class="cup" viewBox="0 0 24 24" aria-hidden="true">
       <path d="M4 8h13v6.5A4.5 4.5 0 0 1 12.5 19h-4A4.5 4.5 0 0 1 4 14.5V8Z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" />
       <path d="M17 10h1.6a2.6 2.6 0 0 1 0 5.2H17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
@@ -55,6 +59,11 @@ const HREF = 'https://buymeacoffee.com/divax12345m';
 @media (hover: hover) and (pointer: fine) {
   .bmc.pill:hover { background: var(--paper-2); border-color: var(--ink); }
 }
+
+/* At the bottom of the side menu, on paper: a plain, quiet text link. */
+.bmc.menu { min-height: 44px; padding: 0 4px; color: var(--ink); font-size: .95rem; text-decoration: underline; text-decoration-color: var(--cut); text-underline-offset: 4px; }
+.bmc.menu .cup { color: var(--ink); }
+@media (hover: hover) and (pointer: fine) { .bmc.menu:hover { text-decoration-color: var(--ink); } }
 
 /* In the footer on the mat: small outlined cream pill. */
 .bmc.foot {

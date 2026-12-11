@@ -1,5 +1,5 @@
 <script setup>
-import { ref, shallowRef, nextTick, computed, watch, onMounted, onUnmounted } from 'vue';
+import { ref, shallowRef, nextTick, computed, watch, onMounted, onUnmounted, provide } from 'vue';
 import Step from './components/Step.vue';
 import SourcePicker from './components/SourcePicker.vue';
 import StickerEditor from './components/StickerEditor.vue';
@@ -54,10 +54,16 @@ const pickStep = ref(null);
 const editStep = ref(null);
 const resultStep = ref(null);
 
-// Small support card shown each time a sticker is made or an X video is saved.
+// Small support card, shown after the first sticker or saved X video of a visit. Later successes only get
+// the quiet inline note, and that note stays hidden while the card is up so there's one ask at a time.
 const supportOpen = ref(false);
 const supportTick = ref(0);
+provide('supportOpen', supportOpen);
 function showSupport() {
+  try {
+    if (sessionStorage.getItem('peel-support-shown')) return;
+    sessionStorage.setItem('peel-support-shown', '1');
+  } catch { /* storage blocked: fall through and show it */ }
   supportTick.value++;
   supportOpen.value = true;
 }
