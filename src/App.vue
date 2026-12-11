@@ -144,7 +144,7 @@ const faqs = computed(() => (tool.value === 'x' ? xFaqs : makerFaqs));
       </ul>
       </template>
 
-      <p class="users"><span class="users-dot" aria-hidden="true"></span><b>25,000+</b> active users</p>
+      <p class="users"><span class="users-dot" aria-hidden="true"></span><b>35,000+</b> active users</p>
     </header>
 
     <main id="sheet" class="sheet" tabindex="-1" :aria-label="tool === 'x' ? 'X video downloader' : 'Sticker maker'">
