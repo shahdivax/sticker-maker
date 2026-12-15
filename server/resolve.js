@@ -48,13 +48,82 @@ const kindOf = (type = '', url = '') => {
 const X_HOST = /^(www\.|mobile\.)?(x|twitter|fxtwitter|vxtwitter|fixupx|fixvx)\.com$/;
 const tweetId = (url) => (X_HOST.test(url.hostname) ? url.pathname.match(/\/status(?:es)?\/(\d+)/)?.[1] : null);
 
+// Three sources, started a little apart; the first good answer wins and the rest are cancelled.
+// 1. X's own embed API (what embedded tweets use). Fast and lists every quality, but it needs a browser user agent.
+// 2. fxtwitter. From Cloudflare's network about half its calls hang, so it's a backup there.
+// 3. vxtwitter. Only one quality per video, so it's the last resort.
+// All three are reshaped into fxtwitter's format.
+const BROWSER_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36';
+const X_SOURCES = [
+  {
+    delay: 0, headers: { 'user-agent': BROWSER_UA },
+    url: (id) => `https://cdn.syndication.twimg.com/tweet-result?id=${id}&token=a&lang=en`,
+    parse: (d) => (d?.__typename === 'Tweet' ? fromSyndication(d) : null),
+  },
+  { delay: 1500, url: (id) => `https://api.fxtwitter.com/status/${id}`, parse: (d) => d?.tweet },
+  { delay: 3000, url: (id) => `https://api.vxtwitter.com/i/status/${id}`, parse: (d) => (d?.tweetID ? fromVx(d) : null) },
+];
+const missing = () => new ResolveError("Couldn't find that post. It may be private or deleted.", 404);
+
 async function fetchTweet(id) {
-  const res = await get(`https://api.fxtwitter.com/status/${id}`);
-  if (res.status === 404) throw new ResolveError("That post doesn't exist, or it's private or deleted.", 404);
-  if (!res.ok) throw new ResolveError(`X lookup failed (HTTP ${res.status}). Try again in a minute.`, 502);
-  const tweet = (await res.json().catch(() => null))?.tweet;
-  if (!tweet) throw new ResolveError("Couldn't find that post. It may be private or deleted.", 404);
-  return tweet;
+  const done = new AbortController();
+  let answered = false; // a source replied but had no such post
+  const ask = async ({ delay, url, parse, headers }) => {
+    if (delay) await new Promise((r) => setTimeout(r, delay));
+    if (done.signal.aborted) throw new Error('not needed');
+    const res = await get(url(id), { headers, signal: AbortSignal.any([done.signal, AbortSignal.timeout(8000)]) });
+    if (res.status === 404) { answered = true; throw missing(); }
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const tweet = parse(await res.json().catch(() => null));
+    if (!tweet) { answered = true; throw missing(); }
+    return tweet;
+  };
+  try {
+    return await Promise.any(X_SOURCES.map(ask));
+  } catch {
+    if (answered) throw missing();
+    throw new ResolveError('X lookup failed. Try again in a minute.', 502);
+  } finally {
+    done.abort(); // stop the other source once one has answered
+  }
+}
+
+// X's embed API reply, reshaped like fxtwitter's. Photos stay in the list so /photo/N numbering still lines up.
+function fromSyndication(d) {
+  const media = (list) => ({
+    all: (list ?? []).map((m) => ({
+      type: m.type === 'animated_gif' ? 'gif' : m.type,
+      thumbnail_url: m.media_url_https,
+      width: m.original_info?.width, height: m.original_info?.height,
+      duration: m.video_info?.duration_millis ? m.video_info.duration_millis / 1000 : null,
+      variants: m.video_info?.variants ?? [],
+    })),
+  });
+  return {
+    author: { name: d.user?.name, screen_name: d.user?.screen_name },
+    text: d.text,
+    media: media(d.mediaDetails),
+    quote: d.quoted_tweet ? { media: media(d.quoted_tweet.mediaDetails) } : null,
+  };
+}
+
+// vxtwitter's reply, reshaped like fxtwitter's. It gives one MP4 per video, so there's a single quality.
+function fromVx(d) {
+  const media = (list) => ({
+    all: (list ?? []).map((m) => ({
+      type: m.type === 'image' ? 'photo' : m.type,
+      url: m.url, thumbnail_url: m.thumbnail_url,
+      width: m.size?.width, height: m.size?.height,
+      duration: m.duration_millis ? m.duration_millis / 1000 : null,
+      variants: m.type === 'image' ? [] : [{ content_type: 'video/mp4', url: m.url, bitrate: 0 }],
+    })),
+  });
+  return {
+    author: { name: d.user_name, screen_name: d.user_screen_name },
+    text: d.text,
+    media: media(d.media_extended),
+    quote: d.qrt ? { media: media(d.qrt.media_extended) } : null,
+  };
 }
 
 // For the X video downloader: every video in a post (and in a post it quotes), each with all its MP4 qualities.

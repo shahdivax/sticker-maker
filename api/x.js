@@ -8,6 +8,7 @@ export async function GET(request) {
     return Response.json(post, { headers: { 'cache-control': 'public, max-age=300' } });
   } catch (err) {
     const status = err.status ?? 502;
+    if (!err.status) console.error("api/x failed:", err?.stack ?? err);
     const error = err.status ? err.message : "Couldn't reach X. Check the link and try again.";
     return Response.json({ error }, { status });
   }
