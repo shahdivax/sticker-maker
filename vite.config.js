@@ -5,7 +5,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 // Serves api/*.js during `npm run dev` with the same Web Request → Response
-// handlers that functions/api/*.js run on Cloudflare, so link loading works locally too.
+// handlers that worker.js runs on Cloudflare, so link loading works locally too.
 const vercelApi = () => ({
   name: 'vercel-api',
   configureServer(server) {
@@ -32,7 +32,7 @@ const vercelApi = () => ({
 const SITE_URL = (process.env.SITE_URL || 'https://sticker.divaxshah.com').replace(/\/$/, '');
 
 // Extra pages: the same app, with their own URL, title and description in the HTML so search engines
-// and share cards see them. Built as <path>.html, which Cloudflare Pages serves at /<path> (no trailing slash).
+// and share cards see them. Built as <path>.html, which Cloudflare serves at /<path> (no trailing slash).
 const PAGES = [
   {
     path: 'x-video-downloader',
