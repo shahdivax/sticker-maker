@@ -35,13 +35,10 @@ Pasted links go through two small Vercel functions in `api/`. `npm run dev` serv
 - The browser downloads the MP4 itself, straight from `video.twimg.com`, so videos never pass through the server. That host allows cross-site downloads, but only with no `Referer` header, so those fetches use `referrerPolicy: 'no-referrer'`.
 - The build writes `dist/x-video-downloader/index.html`, a copy of the app with that page's own title, description and share tags (see `PAGES` in `vite.config.js`). Vercel serves it at `/x-video-downloader` with no rewrites.
 
-## Deploy to Vercel
+## Deploy (Cloudflare)
 
-Vercel detects Vite, so no config is needed.
+The site runs as a Cloudflare Worker named `sticker-maker`, connected to this GitHub repo. Every push to `master` builds (`npm run build`) and deploys (`npx wrangler deploy`) automatically.
 
-```sh
-npx vercel        # preview deploy
-npx vercel --prod # production deploy
-```
-
-Or push to GitHub and import the repo at https://vercel.com/new.
+- `wrangler.toml` serves `dist/` as static files. Only `/api/*` runs `worker.js`, so only API calls count toward the free plan's 100,000 requests a day.
+- `worker.js` routes `/api/resolve`, `/api/media` and `/api/x` to the handlers in `api/`. `npm run dev` runs the same handlers locally.
+- `SITE_URL` (default `https://sticker.divaxshah.com`) sets the canonical and share-card URLs at build time.

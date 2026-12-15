@@ -1,6 +1,6 @@
 # Cloudflare Worker with static assets. Workers Builds runs `npm run build`, then `npx wrangler deploy`.
 # The name must match the Worker's name in the Cloudflare dashboard.
-name = "peel"
+name = "sticker-maker"
 main = "worker.js"
 compatibility_date = "2026-12-01"
 
