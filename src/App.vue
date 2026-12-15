@@ -10,6 +10,7 @@ import CoffeeLink from './components/CoffeeLink.vue';
 import SupportPopup from './components/SupportPopup.vue';
 import SponsorSlots from './components/SponsorSlots.vue';
 import PeelDot from './components/PeelDot.vue';
+import LaunchBadges from './components/LaunchBadges.vue';
 import { loadSource } from './lib/source.js';
 
 // Two tools on one page, each with its own path. The build also writes x-video-downloader/index.html
@@ -145,6 +146,8 @@ const faqs = computed(() => (tool.value === 'x' ? xFaqs : makerFaqs));
       </template>
 
       <p class="users"><span class="users-dot" aria-hidden="true"></span><b>35,000+</b> active users</p>
+
+      <LaunchBadges />
     </header>
 
     <main id="sheet" class="sheet" tabindex="-1" :aria-label="tool === 'x' ? 'X video downloader' : 'Sticker maker'">
