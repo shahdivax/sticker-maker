@@ -5,7 +5,7 @@
 
 <template>
   <nav class="launches" aria-label="peel. on launch sites">
-    <a href="https://www.producthunt.com/posts/peel-10?utm_source=badge-featured&utm_medium=badge&utm_campaign=badge-peel" target="_blank" rel="noopener noreferrer">
+    <a href="https://www.producthunt.com/products/peel-10" target="_blank" rel="noopener noreferrer">
       <img src="/badges/product-hunt.svg" width="250" height="54" alt="peel. – Featured on Product Hunt" decoding="async">
     </a>
     <a href="https://peerlist.io/divaxshah/project/peel--animated-whatsapp-sticker-maker" target="_blank" rel="noopener noreferrer">
