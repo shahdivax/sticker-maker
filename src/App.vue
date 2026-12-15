@@ -145,7 +145,7 @@ const faqs = computed(() => (tool.value === 'x' ? xFaqs : makerFaqs));
       </ul>
       </template>
 
-      <p class="users"><span class="users-dot" aria-hidden="true"></span><b>35,000+</b> active users</p>
+      <p class="users"><span class="users-dot" aria-hidden="true"></span><b>40,000+</b> active users</p>
 
       <LaunchBadges />
     </header>
