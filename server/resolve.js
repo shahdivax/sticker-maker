@@ -11,6 +11,7 @@
 //                Set COBALT_API_URL (and COBALT_API_KEY if it needs one).
 
 import { assertPublicUrl, ResolveError } from './safe-url.js';
+import { env } from './env.js';
 
 export { ResolveError };
 export const UA = 'Mozilla/5.0 (compatible; StickerMaker/1.0)';
@@ -23,7 +24,7 @@ export async function resolveMedia(raw) {
     if (media?.length) return media;
   }
   throw new ResolveError(
-    process.env.COBALT_API_URL
+    env('COBALT_API_URL')
       ? "Couldn't find a video or GIF at that link."
       : "Couldn't find a video or GIF at that link. YouTube, Instagram, TikTok and Reddit need a cobalt server; see the README.",
   );
@@ -78,7 +79,9 @@ export async function resolveXPost(raw) {
     .filter((v) => v.variants.length);
   const all = [...videos(tweet.media?.all, false), ...videos(tweet.quote?.media?.all, true)];
   // Real file sizes from HEAD requests, in parallel. X's bitrates are ceilings and overstate sizes up to 3×.
-  await Promise.all(all.flatMap((v) => v.variants).map(async (variant) => {
+  // Capped: Cloudflare's free plan allows 50 outgoing requests per call (one is already the fxtwitter lookup).
+  // Past the cap, sizes fall back to the bitrate estimate in the browser.
+  await Promise.all(all.flatMap((v) => v.variants).slice(0, 40).map(async (variant) => {
     const res = await fetch(variant.url, { method: 'HEAD', headers: { 'user-agent': UA }, signal: AbortSignal.timeout(4000) }).catch(() => null);
     variant.bytes = Number(res?.headers.get('content-length')) || null;
   }));
@@ -147,13 +150,13 @@ const attr = (tag, name) => tag.match(new RegExp(`\\b${name}\\s*=\\s*("([^"]*)"|
 const decode = (s) => s.replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;|&#x27;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>');
 
 async function cobalt(url) {
-  const api = process.env.COBALT_API_URL;
+  const api = env('COBALT_API_URL');
   if (!api) return null;
   const res = await get(api, {
     method: 'POST',
     headers: {
       accept: 'application/json', 'content-type': 'application/json',
-      ...(process.env.COBALT_API_KEY && { authorization: `Api-Key ${process.env.COBALT_API_KEY}` }),
+      ...(env('COBALT_API_KEY') && { authorization: `Api-Key ${env('COBALT_API_KEY')}` }),
     },
     body: JSON.stringify({ url: url.href, downloadMode: 'mute', videoQuality: '720' }),
   });

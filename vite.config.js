@@ -1,11 +1,11 @@
 import { defineConfig } from 'vite';
 import vue from '@vitejs/plugin-vue';
 import { Readable } from 'node:stream';
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 // Serves api/*.js during `npm run dev` with the same Web Request → Response
-// handlers Vercel runs in production, so link loading works locally too.
+// handlers that functions/api/*.js run on Cloudflare, so link loading works locally too.
 const vercelApi = () => ({
   name: 'vercel-api',
   configureServer(server) {
@@ -28,14 +28,11 @@ const vercelApi = () => ({
   },
 });
 
-// Social cards and canonical links need absolute URLs. Set SITE_URL for a custom domain;
-// on Vercel the production domain is filled in automatically.
-const SITE_URL = (process.env.SITE_URL
-  || (process.env.VERCEL_PROJECT_PRODUCTION_URL && `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`)
-  || 'http://localhost:5173').replace(/\/$/, '');
+// Social cards and canonical links need absolute URLs. Set SITE_URL to override, e.g. for a staging domain.
+const SITE_URL = (process.env.SITE_URL || 'https://sticker.divaxshah.com').replace(/\/$/, '');
 
 // Extra pages: the same app, with their own URL, title and description in the HTML so search engines
-// and share cards see them. Built as <path>/index.html, which Vercel serves at /<path> with no rewrites.
+// and share cards see them. Built as <path>.html, which Cloudflare Pages serves at /<path> (no trailing slash).
 const PAGES = [
   {
     path: 'x-video-downloader',
@@ -65,8 +62,7 @@ const seo = () => ({
   writeBundle({ dir }) {
     const index = readFileSync(join(dir, 'index.html'), 'utf8');
     for (const page of PAGES) {
-      mkdirSync(join(dir, page.path), { recursive: true });
-      writeFileSync(join(dir, page.path, 'index.html'), pageHtml(index, page));
+      writeFileSync(join(dir, `${page.path}.html`), pageHtml(index, page));
     }
   },
   generateBundle() {
