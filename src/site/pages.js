@@ -187,9 +187,13 @@ export const PAGES = [
     lede: 'Found a bug, have an idea, or want to sponsor peel.? Here is how to reach me.',
     description: 'How to contact the maker of peel., the free animated WhatsApp sticker maker: bug reports, feature ideas, privacy questions and sponsorships.',
     body: `
-<h2>The quickest way</h2>
-<p>Send a direct message on X to <a href="${X}" rel="noopener">@${MAKER.x}</a>. I read every message and usually reply within a few days.</p>
-<p>You can also find other ways to reach me on my website, <a href="${MAKER.site}" rel="noopener">divaxshah.com</a>.</p>
+<h2>How to reach me</h2>
+<ul>
+  <li><strong>Email:</strong> <a href="mailto:${MAKER.email}">${MAKER.email}</a></li>
+  <li><strong>X:</strong> send a direct message to <a href="${X}" rel="noopener">@${MAKER.x}</a></li>
+  <li><strong>Website:</strong> <a href="${MAKER.site}" rel="noopener">divaxshah.com</a></li>
+</ul>
+<p>I read every message and usually reply within a few days.</p>
 
 <h2>What to include</h2>
 <ul>
@@ -242,7 +246,7 @@ export const PAGES = [
 <ul>
   <li>You can block or delete cookies in your browser settings. peel. still works without them.</li>
   <li>You can install the <a href="https://tools.google.com/dlpage/gaoptout" rel="noopener">Google Analytics opt-out add-on</a>.</li>
-  <li>If you'd like to ask about your data, <a href="/contact">contact us</a>.</li>
+  <li>If you'd like to ask about your data, email <a href="mailto:${MAKER.email}">${MAKER.email}</a> or see the <a href="/contact">contact page</a>.</li>
 </ul>
 
 <h2>Changes</h2>

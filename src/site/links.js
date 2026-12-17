@@ -1,7 +1,7 @@
 // One definition of the site footer, used by the Vue app (App.vue) and by the static pages that
 // vite.config.js builds (about, guides, privacy…). Plain JS, so Node can import it at build time.
 
-export const MAKER = { name: 'Divax Shah', site: 'https://divaxshah.com', x: 'divax_shah_' };
+export const MAKER = { name: 'Divax Shah', site: 'https://divaxshah.com', x: 'divax_shah_', email: 'divax12345@gmail.com' };
 export const COFFEE_URL = 'https://buymeacoffee.com/divax12345m';
 
 // `tool` marks links the app can switch to without a page load.
