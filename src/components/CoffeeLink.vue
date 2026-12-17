@@ -1,6 +1,6 @@
 <script setup>
-// Quiet Buy Me a Coffee nudge, shown after a successful conversion, plus a small footer pill.
-// variant: 'result' (note on the paper sheet) or 'foot' (small pill on the green mat).
+// Quiet Buy Me a Coffee nudge, shown after a successful conversion, and a plain link in the side menu.
+// variant: 'result' (note on the paper sheet) or 'menu'.
 defineProps({
   variant: { type: String, default: 'result' },
   message: { type: String, default: 'Liked your sticker? Even the smallest support helps keep peel. free.' },
@@ -65,14 +65,4 @@ const supportOpen = inject('supportOpen', ref(false));
 .bmc.menu .cup { color: var(--ink); }
 @media (hover: hover) and (pointer: fine) { .bmc.menu:hover { text-decoration-color: var(--ink); } }
 
-/* In the footer on the mat: small outlined cream pill. */
-.bmc.foot {
-  min-height: 36px; padding: 0 14px 0 11px;
-  border: 1.5px solid var(--mat-grid-strong); color: var(--cream); font-size: .9rem;
-}
-.bmc.foot .cup { color: var(--pink-text); }
-.bmc.foot:focus-visible { outline-color: var(--pink); }
-@media (hover: hover) and (pointer: fine) {
-  .bmc.foot:hover { background: #ffffff14; border-color: var(--cream); }
-}
 </style>

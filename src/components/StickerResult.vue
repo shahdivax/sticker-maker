@@ -1,6 +1,5 @@
 <script setup>
 import { computed, watch, onUnmounted } from 'vue';
-import { STICKER_LIMIT } from '../lib/render.js';
 import CoffeeLink from './CoffeeLink.vue';
 
 const props = defineProps({ blob: { type: Blob, required: true }, size: { type: Number, required: true } });
@@ -11,7 +10,6 @@ watch(url, (_, old) => URL.revokeObjectURL(old));
 onUnmounted(() => URL.revokeObjectURL(url.value));
 
 const kb = computed(() => Math.round(props.blob.size / 1000));
-const tooBig = computed(() => props.blob.size > STICKER_LIMIT);
 
 const file = computed(() => new File([props.blob], 'sticker.gif', { type: 'image/gif' }));
 const canShare = computed(() => !!navigator.canShare?.({ files: [file.value] }));
@@ -25,11 +23,7 @@ const share = () => navigator.share({ files: [file.value] }).catch(() => {});
     </div>
 
     <div class="side">
-      <p class="size" :class="tooBig ? 'big' : 'ok'">
-        <b>{{ kb }} KB</b>
-        <span v-if="tooBig">Over WhatsApp’s 500 KB limit, so it may arrive as a plain GIF. Try {{ size === 512 ? '320 px or ' : '' }}a shorter clip.</span>
-        <span v-else>Small enough to send as a sticker.</span>
-      </p>
+      <p class="size"><b>Ready to send</b><span>{{ size }} × {{ size }} px · {{ kb.toLocaleString() }} KB</span></p>
 
       <div class="actions">
         <button v-if="canShare" class="btn" type="button" @click="share">Share to WhatsApp</button>
@@ -73,8 +67,7 @@ const share = () => navigator.share({ files: [file.value] }).catch(() => {});
 
 .size { display: grid; gap: 2px; margin: 0 0 16px; padding: 12px 14px; border-radius: 14px; border: 2px solid; }
 .size b { font-size: 1.2rem; font-weight: 800; }
-.size.ok { background: #dff5e6; border-color: #1f7a45; color: #124a2a; }
-.size.big { background: #ffe3ee; border-color: var(--warn); color: #5c3600; }
+.size { background: #dff5e6; border-color: #1f7a45; color: #124a2a; }
 
 .actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .actions .btn { flex: 1 1 auto; }

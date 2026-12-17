@@ -1,6 +1,7 @@
 <script setup>
 // The full stop in the "peel." wordmark: a pink die-cut sticker dot with its edge peeling back.
-// Sized in em, so it scales with the text it sits next to.
+// Sized in em (the .peel-dot rule in style.css), so it scales with the text next to it.
+// src/site/render.js has the same drawing for the static pages.
 import { useId } from 'vue';
 const id = useId();
 </script>
@@ -22,6 +23,3 @@ const id = useId();
   </svg>
 </template>
 
-<style scoped>
-.peel-dot { display: inline-block; width: .62em; height: .62em; margin-left: .04em; overflow: visible; flex: none; }
-</style>

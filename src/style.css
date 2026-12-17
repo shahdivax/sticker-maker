@@ -101,6 +101,79 @@ input[type=url], input[type=text] { font-size: 16px; } /* below 16px iOS zooms t
   clip: rect(0 0 0 0); white-space: nowrap; border: 0;
 }
 
+.peel-dot { display: inline-block; width: .62em; height: .62em; margin-left: .04em; overflow: visible; flex: none; }
+
+/* ---------- Site footer: the same markup in the app (App.vue) and on the static pages (src/site/render.js) ---------- */
+.site-foot { display: grid; gap: 24px; padding-top: 28px; border-top: 1px solid var(--mat-grid-strong); color: var(--mat-muted); font-size: .95rem; }
+.site-foot a { color: var(--cream); font-weight: 600; text-decoration: none; border-radius: 4px; }
+.site-foot a:hover { text-decoration: underline; text-underline-offset: 4px; }
+.site-foot-top { display: grid; gap: 24px; }
+.site-foot-brand { display: grid; gap: 8px; max-width: 34ch; align-content: start; }
+.site-foot-brand p { margin: 0; line-height: 1.45; }
+.site-foot-logo { display: inline-flex; align-items: flex-end; width: fit-content; font-weight: 800; font-size: 1.6rem; letter-spacing: -.05em; line-height: 1; }
+.site-foot-logo:hover { text-decoration: none !important; }
+.site-foot-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 20px 24px; }
+.site-foot-cols h2 { margin: 0 0 8px; font-size: .78rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--mat-muted); }
+.site-foot-cols ul { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.site-foot-cols li a { display: inline-block; padding: 5px 0; }
+.site-foot-bottom { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; padding-top: 16px; border-top: 1px solid var(--mat-grid); font-size: .85rem; }
+@media (min-width: 860px) { .site-foot-top { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); } }
+
+/* ---------- Static pages: guides, about, privacy… ---------- */
+.skip-link { position: absolute; left: 12px; top: -100px; z-index: 10; padding: 10px 16px; border-radius: 10px; background: var(--pink); color: var(--ink); font-weight: 700; text-decoration: none; }
+.skip-link:focus { top: 12px; }
+.doc-page {
+  display: grid; gap: 28px; width: min(100% - 28px, 860px); margin-inline: auto;
+  padding: max(18px, env(safe-area-inset-top)) 0 max(28px, env(safe-area-inset-bottom));
+}
+.doc-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.doc-logo { display: inline-flex; align-items: flex-end; color: var(--cream); text-decoration: none; font-weight: 800; font-size: 1.75rem; letter-spacing: -.05em; line-height: 1; padding: 4px 2px; border-radius: 12px; }
+.doc-top-cta { min-height: 44px; padding: 0 18px; font-size: .95rem; }
+.doc { display: grid; gap: 22px; min-width: 0; }
+.doc:focus { outline: none; }
+.crumbs { font-size: .9rem; color: var(--mat-muted); }
+.crumbs a { color: var(--cream); font-weight: 650; }
+.crumbs [aria-current] { color: var(--mat-muted); }
+.doc-sheet { padding: clamp(22px, 5vw, 48px); border-radius: 26px; background: var(--paper); color: var(--ink); box-shadow: var(--shadow-sheet); min-width: 0; }
+.eyebrow {
+  display: inline-block; margin: 0 0 12px; padding: 3px 10px; border-radius: 8px; rotate: -2deg;
+  background: var(--pink); color: var(--ink); font-size: .8rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase;
+}
+.doc-sheet h1 { margin: 0 0 12px; font-size: clamp(2rem, 6vw, 3.1rem); line-height: 1; font-weight: 800; letter-spacing: -.04em; font-stretch: 85%; text-wrap: balance; }
+.doc-lede { margin: 0 0 10px; color: var(--muted); font-size: clamp(1.05rem, 2.4vw, 1.2rem); text-wrap: pretty; }
+.doc-meta { margin: 0; padding-bottom: 20px; border-bottom: 2px dashed var(--cut); color: var(--muted); font-size: .88rem; font-weight: 600; }
+
+.prose { max-width: 68ch; font-size: 1.02rem; line-height: 1.65; }
+.prose > :first-child { margin-top: 22px; }
+.prose h2 { margin: 34px 0 10px; font-size: 1.4rem; line-height: 1.2; font-weight: 800; letter-spacing: -.02em; }
+.prose h3 { margin: 22px 0 6px; font-size: 1.1rem; font-weight: 800; }
+.prose p, .prose ul, .prose ol { margin: 0 0 14px; }
+.prose ul, .prose ol { padding-left: 1.3em; }
+.prose li { margin-bottom: 6px; padding-left: 4px; }
+.prose li::marker { color: var(--ink); font-weight: 800; }
+.prose a { color: var(--focus); font-weight: 650; text-underline-offset: 3px; }
+.prose strong { font-weight: 750; }
+.prose .tip { margin: 22px 0; padding: 14px 16px; border-radius: 16px; background: #ffe3ee; border: 2px solid var(--ink); }
+
+.guide-cards, .prose .guide-cards { display: grid; gap: 12px; margin: 22px 0 0; padding: 0; list-style: none; }
+.guide-cards li, .prose .guide-cards li { margin: 0; padding: 0; }
+.prose .guide-cards a { font-weight: 400; }
+.guide-cards a {
+  display: grid; gap: 4px; padding: 16px 18px; border-radius: 18px; border: 2px solid var(--ink);
+  background: var(--paper); color: var(--ink); text-decoration: none; box-shadow: 0 3px 0 var(--ink);
+  transition: transform 140ms var(--ease-out), box-shadow 140ms var(--ease-out);
+}
+.guide-cards b { font-size: 1.1rem; font-weight: 800; line-height: 1.25; }
+.guide-cards span { color: var(--muted); font-size: .95rem; line-height: 1.45; }
+.guide-cards small { color: var(--muted); font-weight: 650; }
+.guide-cards a:active { transform: translateY(3px); box-shadow: 0 0 0 var(--ink); }
+@media (hover: hover) and (pointer: fine) { .guide-cards a:hover { transform: translateY(-1px) rotate(-.5deg); box-shadow: 0 4px 0 var(--ink); } }
+@media (min-width: 720px) { .doc-related .guide-cards { grid-template-columns: 1fr 1fr; } }
+
+.doc-cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 30px; padding-top: 22px; border-top: 2px dashed var(--cut); }
+.doc-cta p { margin: 0; font-weight: 800; font-size: 1.15rem; }
+.doc-related h2 { margin: 6px 0 0; font-size: 1.4rem; font-weight: 800; letter-spacing: -.02em; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 1ms !important; animation-iteration-count: 1 !important;

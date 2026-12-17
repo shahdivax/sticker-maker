@@ -6,8 +6,8 @@ import StickerEditor from './components/StickerEditor.vue';
 import StickerResult from './components/StickerResult.vue';
 import SideMenu from './components/SideMenu.vue';
 import XDownloader from './components/XDownloader.vue';
-import CoffeeLink from './components/CoffeeLink.vue';
 import SupportPopup from './components/SupportPopup.vue';
+import { FOOTER_COLUMNS, FOOTER_TAGLINE, FOOTER_NOTE, MAKER } from './site/links.js';
 import SponsorSlots from './components/SponsorSlots.vue';
 import PeelDot from './components/PeelDot.vue';
 import LaunchBadges from './components/LaunchBadges.vue';
@@ -102,11 +102,12 @@ const xFaqs = [
   ['Can I use any video I download?', 'Only use videos you have the right to use, and credit the person who posted them.'],
 ];
 const makerFaqs = [
-  ['Will it show up as a sticker in WhatsApp?', 'If the file is under about 500 KB, yes. Bigger files arrive as a plain GIF. The 320 px size and shorter clips keep files small, and the app tells you when you’re over.'],
+  ['Will it show up as a sticker in WhatsApp?', 'Yes. Copy it and paste it into a chat, or share it to WhatsApp. Once it’s sent, tap it in the chat to add it to your favourites so you can reuse it.'],
   ['Which links can I paste?', 'Posts from X (Twitter), Giphy and Tenor, and direct links to a video or GIF file. Instagram, TikTok and YouTube block this, so save the video to your phone and upload it.'],
   ['Does it work on iPhone and Android?', 'Yes, in the browser you already have. Copy and paste into WhatsApp depends on the phone. If paste does nothing, download the GIF and share it from your gallery.'],
   ['Do you keep my clips?', 'No. Stickers are made on your device. Links pass through a relay only so your browser can download the file. Nothing is saved.'],
 ];
+const year = new Date().getFullYear();
 const faqs = computed(() => (tool.value === 'x' ? xFaqs : makerFaqs));
 </script>
 
@@ -181,20 +182,31 @@ const faqs = computed(() => (tool.value === 'x' ? xFaqs : makerFaqs));
           <p>{{ a }}</p>
         </details>
       </div>
+      <p class="faq-more"><a href="/guides">Read the step-by-step guides →</a></p>
     </section>
 
-    <footer class="foot on-mat">
-      <div class="foot-about">
-        <span>peel. makes stickers and saves X videos in your browser.</span>
-        <span class="credit">
-          <span>Made by Divax Shah</span>
-          <span class="credit-item"><span aria-hidden="true">·</span> <a href="https://divaxshah.com" target="_blank" rel="noopener noreferrer">divaxshah.com</a></span>
-          <span class="credit-item"><span aria-hidden="true">·</span> <a href="https://x.com/divax_shah_" target="_blank" rel="noopener noreferrer">@divax_shah_</a></span>
-        </span>
+    <footer class="foot site-foot on-mat">
+      <div class="site-foot-top">
+        <div class="site-foot-brand">
+          <a class="site-foot-logo" href="/" @click.prevent="navigate('maker')">peel<PeelDot /><span class="sr-only">. home</span></a>
+          <p>{{ FOOTER_TAGLINE }}</p>
+        </div>
+        <nav class="site-foot-cols" aria-label="Footer">
+          <div v-for="col in FOOTER_COLUMNS" :key="col.title">
+            <h2>{{ col.title }}</h2>
+            <ul>
+              <li v-for="l in col.links" :key="l.href">
+                <a v-if="l.tool" :href="l.href" @click.prevent="navigate(l.tool)">{{ l.label }}</a>
+                <a v-else-if="l.external" :href="l.href" target="_blank" rel="noopener noreferrer">{{ l.label }}<span class="sr-only"> (opens in a new tab)</span></a>
+                <a v-else :href="l.href">{{ l.label }}</a>
+              </li>
+            </ul>
+          </div>
+        </nav>
       </div>
-      <div class="foot-links">
-        <CoffeeLink variant="foot" />
-        <a href="#sheet">Back to the tool</a>
+      <div class="site-foot-bottom">
+        <span>© {{ year }} peel. · Made by <a :href="MAKER.site" target="_blank" rel="noopener noreferrer">{{ MAKER.name }}</a> · <a :href="`https://x.com/${MAKER.x}`" target="_blank" rel="noopener noreferrer">@{{ MAKER.x }}</a></span>
+        <span>{{ FOOTER_NOTE }}</span>
       </div>
     </footer>
   </div>
@@ -313,15 +325,7 @@ details p { margin: 0 0 16px; color: var(--mat-muted); max-width: 58ch; }
   .chip { width: 18px; height: 18px; border-radius: 6px; font-size: .6rem; }
 }
 
-.foot {
-  grid-area: foot; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px;
-  padding-top: 20px; border-top: 1px solid var(--mat-grid-strong); color: var(--mat-muted); font-size: .95rem;
-}
-.foot-about { display: grid; gap: 4px; }
-.credit { display: flex; flex-wrap: wrap; gap: 2px 8px; font-size: .9rem; }
-.credit-item { display: inline-flex; gap: 8px; white-space: nowrap; }
-@media (max-width: 560px) { .credit > span:first-child { flex-basis: 100%; } .credit > .credit-item:nth-child(2) > span[aria-hidden] { display: none; } }
-.credit a { color: var(--cream); font-weight: 650; text-underline-offset: 4px; border-radius: 4px; }
-.foot-links { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 18px; }
-.foot a { color: var(--cream); font-weight: 650; text-underline-offset: 4px; border-radius: 4px; }
+.foot { grid-area: foot; }
+.faq-more { margin: 14px 0 0; }
+.faq-more a { color: var(--cream); font-weight: 700; text-underline-offset: 4px; }
 </style>

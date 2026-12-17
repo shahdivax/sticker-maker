@@ -1,7 +1,6 @@
 import { GIFEncoder, quantize, applyPalette } from 'gifenc';
 
 export const MAX_LEN = 4;            // seconds
-export const STICKER_LIMIT = 500e3;  // WhatsApp sends bigger animated files as plain GIFs
 const FPS = { 512: 15, 320: 12 };
 
 // Renders source[start, end) into a square animated GIF.

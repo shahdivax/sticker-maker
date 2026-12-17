@@ -77,7 +77,7 @@ async function make() {
     <div class="opt">
       <span class="label" aria-hidden="true">Size</span>
       <SegmentedControl v-model="size" label="Size" :options="[{ value: 512, label: '512 px' }, { value: 320, label: '320 px' }]" />
-      <p class="muted">{{ size === 512 ? 'Sharpest. Bigger file.' : 'Smaller file, more likely to work as a sticker.' }}</p>
+      <p class="muted">{{ size === 512 ? 'Sharpest. Bigger file.' : 'Smaller file, quicker to send.' }}</p>
     </div>
   </div>
 
